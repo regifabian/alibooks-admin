@@ -39,3 +39,26 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ===== Tambahan (keamanan & kebersihan repo) =====
+
+# env: tetap izinkan file contoh
+!.env.example
+
+# file rilis / besar
+*.apk
+*.aab
+
+# log
+*.log
+
+# Tool AI / editor lokal
+.agents/
+skills-lock.json
+.claude/settings.local.json
+.idea/
+.vscode/
+
+# OS
+Thumbs.db
+desktop.ini
