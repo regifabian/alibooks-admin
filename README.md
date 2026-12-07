@@ -1,36 +1,155 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+<img src="public/alibooks/icon/logo.webp" alt="Ali Books logo" width="110"/>
 
-First, run the development server:
+# 🛠️ Ali Books — Admin Dashboard
+
+**The control room of the Ali Books store.**
+Manage books, categories, orders and customers from one simple web dashboard.
+
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+
+</div>
+
+---
+
+## ✨ What is this?
+
+This is the **admin panel** of the Ali Books project. The store owner uses it to run the shop. Every change made here, such as a new book, an updated price or a completed order, **shows up in the mobile app right away**, because both use the same Supabase database.
+
+| Part | What it does |
+|---|---|
+| 📱 **alibooks** | The Android app for customers |
+| 🛠️ **alibooks-admin** *(this repo)* | The web dashboard for the store owner |
+| 🌐 **alibooks-landingpage** | The website where people download the app |
+
+---
+
+## 🎯 Features
+
+### 📊 Dashboard
+See the store at a glance: **revenue**, **total orders**, orders that **need action**, number of **customers** and **books**. It also shows a chart of orders from the last 7 days, an order status breakdown, recent orders, and books per category.
+
+### 📚 Books
+- Add, edit and delete books (title, author, price, cover image, category, …)
+- Manage **categories** with their own images
+- Images are stored in Supabase Storage
+
+### 📦 Orders
+- See every order with its items, customer and shipping address
+- Order status: 🟡 **Processing** → 🟢 **Completed** (or 🔴 **Cancelled** by the customer)
+- Mark an order as completed with a confirmation dialog
+
+### 👥 Customers
+- List of all registered customers
+- **Delete** a customer account. Their addresses, wishlist, orders and profile photo are removed too.
+
+---
+
+## 🛠️ Tech Stack
+
+- **[Next.js](https://nextjs.org)** (App Router) + **React** + **TypeScript**
+- **[Tailwind CSS](https://tailwindcss.com)** for styling
+- **[Supabase](https://supabase.com)** for the database, auth and storage
+
+---
+
+## 📁 Project Structure
+
+```
+alibooks-admin/
+├── app/
+│   └── (admin)/
+│       ├── dashboard/       # Summary & charts
+│       ├── books/           # Book list, add, edit
+│       ├── orders/          # Order list & detail
+│       └── customers/       # Customer list & delete
+├── components/              # Reusable UI (Sidebar, BookForm, buttons, …)
+├── lib/
+│   ├── supabase/            # Supabase clients (browser, server, admin)
+│   ├── images.ts            # Image URL helpers
+│   └── orders.ts            # Order types & status labels
+├── supabase/
+│   └── migrations/          # SQL files that build the database
+└── public/                  # Static images
+```
+
+---
+
+## 🚀 Getting Started
+
+### 1. What you need
+- [Node.js](https://nodejs.org) 20 or newer
+- A [Supabase](https://supabase.com) project
+
+### 2. Install packages
+
+```bash
+npm install
+```
+
+### 3. Set up environment variables
+
+Create a file named **`.env.local`** in the project root:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-or-publishable-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
+
+You can find these values in the Supabase dashboard → **Project Settings** → **API**.
+
+> 🔒 `.env.local` is already in `.gitignore`. **Never commit it.** The `service_role` key has full access to the database.
+
+### 4. Set up the database
+
+Open the Supabase **SQL Editor** and run each file in `supabase/migrations/` **in order**:
+
+| File | What it creates |
+|---|---|
+| `0001_customers.sql` | Customers table + auto-create on sign up |
+| `0002_books.sql` | Books table |
+| `0002_wishlists.sql` / `0003_wishlists_fix.sql` | Wishlist table |
+| `0004_categories_addresses_storage.sql` | Categories, addresses, image storage |
+| `0005_orders.sql` | Orders + cancel function |
+| `0006_profile_edit.sql` | Profile photo & profile editing |
+
+More details are in [`supabase/README.md`](supabase/README.md).
+
+### 5. Run it
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open **http://localhost:3000** and you will land on the dashboard. 🎉
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 📜 Available Scripts
 
-## Learn More
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Build for production |
+| `npm run start` | Run the production build |
+| `npm run lint` | Check the code with ESLint |
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## ⚠️ Security Note
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This dashboard **does not have an admin login yet**, and it uses the `service_role` key on the server. Run it **locally only**, or add authentication before you deploy it to the internet.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+<div align="center">
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Made with 💚 for **Ali Books**
+
+</div>
