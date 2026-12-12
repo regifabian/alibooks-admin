@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
+import RefundNotice from "@/components/RefundNotice";
 import {
   ORDER_STATUSES,
   formatDate,
   formatPrice,
+  isPaidOrder,
   statusLabel,
   statusStyle,
   type OrderRow,
@@ -16,9 +18,11 @@ const TIME_ZONE = "Asia/Jakarta";
 
 /** Warna bar per status — sama dengan badge status di halaman Orders. */
 const statusBarColor: Record<OrderStatus, string> = {
+  pending_payment: "#3b82f6",
   processing: "#eab308",
   completed: "#16a34a",
   cancelled: "#ef4444",
+  expired: "#9ca3af",
 };
 
 /** Kunci tanggal (YYYY-MM-DD) dalam zona waktu WIB. */
@@ -149,16 +153,23 @@ async function DashboardContent() {
   const categoryNames = ((categoriesRes.data as { name: string }[] | null) ?? []).map((c) => c.name);
 
   // ── Ringkasan order ────────────────────────────────────────────────
-  const statusCount: Record<OrderStatus, number> = { processing: 0, completed: 0, cancelled: 0 };
+  const statusCount: Record<OrderStatus, number> = {
+    pending_payment: 0,
+    processing: 0,
+    completed: 0,
+    cancelled: 0,
+    expired: 0,
+  };
   for (const o of orders) statusCount[o.status] += 1;
 
-  const completed = orders.filter((o) => o.status === "completed");
-  const revenue = completed.reduce((sum, o) => sum + Number(o.total || 0), 0);
-  const pendingValue = orders
+  // Pendapatan hanya dari pesanan yang sudah dibayar (processing + completed).
+  const paidOrders = orders.filter(isPaidOrder);
+  const revenue = paidOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+  const processingValue = orders
     .filter((o) => o.status === "processing")
     .reduce((sum, o) => sum + Number(o.total || 0), 0);
 
-  // ── Order 7 hari terakhir (semua status kecuali dibatalkan) ────────
+  // ── Order 7 hari terakhir (hanya yang sudah dibayar) ────────
   const now = new Date();
   const todayKey = dayKey(now);
   const days = Array.from({ length: 7 }, (_, i) => {
@@ -172,8 +183,7 @@ async function DashboardContent() {
     };
   });
   const dayIndex = new Map(days.map((d, i) => [d.key, i]));
-  for (const o of orders) {
-    if (o.status === "cancelled") continue;
+  for (const o of paidOrders) {
     const i = dayIndex.get(dayKey(new Date(o.created_at)));
     if (i === undefined) continue;
     days[i].count += 1;
@@ -207,25 +217,27 @@ async function DashboardContent() {
         </div>
       )}
 
+      <RefundNotice orders={orders} />
+
       {/* Stat cards */}
       <div className="grid grid-cols-5 gap-5 mb-6">
         <StatCard
           label="Revenue"
           value={compactRupiah(revenue)}
-          hint={`${completed.length} completed orders`}
+          hint={`${paidOrders.length} paid orders`}
           icon={icons.revenue}
         />
         <StatCard
           label="Total Orders"
           value={orders.length.toString()}
-          hint={`${todayOrders} today · ${weekOrders} this week`}
+          hint={`${todayOrders} paid today · ${weekOrders} this week`}
           href="/orders"
           icon={icons.orders}
         />
         <StatCard
           label="Need Action"
           value={statusCount.processing.toString()}
-          hint={statusCount.processing > 0 ? `${compactRupiah(pendingValue)} pending` : "All caught up"}
+          hint={statusCount.processing > 0 ? `${compactRupiah(processingValue)} to process` : "All caught up"}
           href="/orders?status=processing"
           highlight={statusCount.processing > 0}
           icon={icons.pending}
@@ -286,7 +298,7 @@ async function DashboardContent() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-gray-400 mt-3">Cancelled orders are excluded. Hover a bar for details.</p>
+            <p className="text-xs text-gray-400 mt-3">Only paid orders are counted. Hover a bar for details.</p>
           </div>
         </Card>
 
@@ -364,7 +376,7 @@ async function DashboardContent() {
                     <td className="px-6 py-4 text-gray-700">{formatDate(order.created_at)}</td>
                     <td className="px-6 py-4 text-gray-700">{formatPrice(order.total)}</td>
                     <td className="px-6 py-4">
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${statusStyle[order.status]}`}>
+                      <span className={`px-3 py-1 rounded-full whitespace-nowrap text-xs font-semibold ${statusStyle[order.status]}`}>
                         {statusLabel[order.status]}
                       </span>
                     </td>

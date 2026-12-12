@@ -41,7 +41,9 @@ See the store at a glance: **revenue**, **total orders**, orders that **need act
 
 ### 📦 Orders
 - See every order with its items, customer and shipping address
-- Order status: 🟡 **Processing** → 🟢 **Completed** (or 🔴 **Cancelled** by the customer)
+- Order status: 🔵 **Pending Payment** → 🟡 **Processing** (paid) → 🟢 **Completed**, or 🔴 **Cancelled** / ⚪ **Expired**
+- Payments are confirmed by Midtrans, so an order can never be marked as paid by hand
+- Orders that were paid after being cancelled are flagged for a manual refund
 - Mark an order as completed with a confirmation dialog
 
 ### 👥 Customers
@@ -74,6 +76,7 @@ alibooks-admin/
 │   ├── images.ts            # Image URL helpers
 │   └── orders.ts            # Order types & status labels
 ├── supabase/
+│   ├── functions/           # Edge Functions for Midtrans payments
 │   └── migrations/          # SQL files that build the database
 └── public/                  # Static images
 ```
@@ -118,6 +121,7 @@ Open the Supabase **SQL Editor** and run each file in `supabase/migrations/` **i
 | `0004_categories_addresses_storage.sql` | Categories, addresses, image storage |
 | `0005_orders.sql` | Orders + cancel function |
 | `0006_profile_edit.sql` | Profile photo & profile editing |
+| `0007_midtrans_payment.sql` | Midtrans payment columns & new order statuses |
 
 More details are in [`supabase/README.md`](supabase/README.md).
 

@@ -29,6 +29,27 @@ Jalankan juga `migrations/0005_orders.sql` (cara yang sama). Script ini membuat
 tabel `public.orders` (dipakai checkout & Transaction History di app, serta
 halaman Orders di admin) dan fungsi `cancel_order` untuk pembatalan oleh user.
 
+## Pembayaran Midtrans (Sandbox)
+
+1. Jalankan `migrations/0007_midtrans_payment.sql` di SQL Editor. Kalau `0005`
+   dijalankan ulang, jalankan `0007` lagi sesudahnya.
+2. Pasang secret `MIDTRANS_SERVER_KEY` dan `MIDTRANS_SIGNATURE_SECRET` dengan
+   `supabase secrets set`. Nilainya tidak boleh ditulis di repo.
+3. Deploy Edge Functions dari folder `alibooks-admin/`:
+
+   ```bash
+   supabase functions deploy create-payment --no-verify-jwt
+   supabase functions deploy check-payment --no-verify-jwt
+   supabase functions deploy cancel-payment --no-verify-jwt
+   supabase functions deploy midtrans-webhook --no-verify-jwt
+   ```
+
+4. Pasang Notification URL di Midtrans Dashboard:
+   `https://hezkitrixjiemzegtacg.supabase.co/functions/v1/midtrans-webhook`
+
+`--no-verify-jwt` dipakai karena project memakai signing key ES256. User tetap
+diperiksa di dalam function lewat `requireUser()` (`_shared/supabase.ts`).
+
 ## Supaya sign up langsung masuk tanpa konfirmasi email (opsional, disarankan)
 
 By default Supabase mengaktifkan "Confirm email", jadi setelah sign up user

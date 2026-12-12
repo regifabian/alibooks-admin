@@ -103,17 +103,18 @@ Mengatur pengelompokan buku, misalnya Mindset, Communication, Productivity, dan 
 
 **Layout**
 
-Di atas ada deretan filter status: All, Processing, Completed, dan Cancelled. Di bawahnya ada tabel pesanan dengan kolom nomor pesanan, nama customer, jumlah item, total, tanggal, dan status. Status berupa menu pilihan yang bisa diganti langsung di barisnya.
+Di atas ada deretan filter status: All, Pending Payment, Processing, Completed, Cancelled, dan Expired. Di bawahnya ada tabel pesanan dengan kolom nomor pesanan, nama customer, jumlah item, total, pembayaran, tanggal, dan status.
 
 **Fungsi**
 
-Mengelola pesanan yang masuk. Karena pembayaran di app dilanjutkan lewat WhatsApp, admin yang mencocokkan pesanan dengan obrolan, lalu mengubah statusnya di sini. Status inilah yang dilihat pembeli di halaman Transaction History di app mereka.
+Mengelola pesanan yang masuk. Pembayaran dikonfirmasi otomatis oleh Midtrans. Admin memproses pesanan yang sudah dibayar (Processing), lalu menandainya selesai. Status inilah yang dilihat pembeli di halaman Transaction History di app mereka.
 
 **Aktivitas**
 
 - Menyaring pesanan berdasarkan status.
 - Melihat siapa yang memesan, berapa item, berapa total, dan kapan.
-- Mengubah status pesanan lewat menu pilihan, misalnya dari **Processing** menjadi **Completed** setelah pesanan selesai, atau **Cancelled** kalau dibatalkan. Cukup satu klik tanpa pindah halaman.
+- Mengubah pesanan dari **Processing** menjadi **Completed** lewat tombol Selesai. Admin tidak bisa menandai pesanan sebagai lunas.
+- Melihat tanda **Dibayar setelah dibatalkan, perlu refund manual** pada pesanan yang uangnya harus dikembalikan.
 
 ---
 

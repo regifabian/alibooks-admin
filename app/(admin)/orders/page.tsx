@@ -2,12 +2,16 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import CompleteOrderButton from "@/components/CompleteOrderButton";
+import RefundNotice from "@/components/RefundNotice";
 import {
   ORDER_STATUSES,
+  REFUND_LABEL,
   formatDate,
   formatPrice,
   isOrderStatus,
   itemCount,
+  needsRefund,
+  paymentTypeLabel,
   statusLabel,
   statusStyle,
   type OrderRow,
@@ -46,8 +50,10 @@ async function OrdersList({
 
   return (
     <>
+      <RefundNotice orders={allOrders} />
+
       {/* Filter Tabs */}
-      <div className="flex gap-2 mb-5">
+      <div className="flex flex-wrap gap-2 mb-5">
         {filters.map((f) => {
           const active = f.key === activeStatus;
           return (
@@ -76,6 +82,8 @@ async function OrdersList({
           <div className="mt-2 text-gray-600 text-xs">
             Pastikan skema SQL di{" "}
             <code className="bg-gray-100 px-1 py-0.5 rounded">supabase/migrations/0005_orders.sql</code>{" "}
+            dan{" "}
+            <code className="bg-gray-100 px-1 py-0.5 rounded">0007_midtrans_payment.sql</code>{" "}
             sudah dijalankan di dashboard Supabase.
           </div>
         </div>
@@ -94,6 +102,7 @@ async function OrdersList({
                 <th className="px-6 py-4 text-left font-medium">Customer</th>
                 <th className="px-6 py-4 text-left font-medium">Items</th>
                 <th className="px-6 py-4 text-left font-medium">Total</th>
+                <th className="px-6 py-4 text-left font-medium">Payment</th>
                 <th className="px-6 py-4 text-left font-medium">Date</th>
                 <th className="px-6 py-4 text-left font-medium">Status</th>
                 <th className="px-6 py-4 text-left font-medium">Action</th>
@@ -112,11 +121,20 @@ async function OrdersList({
                   </td>
                   <td className="px-6 py-5 text-gray-700 text-sm">{itemCount(order.items)}</td>
                   <td className="px-6 py-5 text-gray-700 text-sm">{formatPrice(order.total)}</td>
+                  <td className="px-6 py-5 text-gray-700 text-sm">
+                    {paymentTypeLabel(order.payment_type)}
+                    {order.paid_at && (
+                      <div className="text-xs text-gray-400">Paid {formatDate(order.paid_at, true)}</div>
+                    )}
+                  </td>
                   <td className="px-6 py-5 text-gray-700 text-sm">{formatDate(order.created_at)}</td>
                   <td className="px-6 py-5">
-                    <span className={`px-4 py-1.5 rounded-full text-xs font-semibold ${statusStyle[order.status]}`}>
+                    <span className={`px-4 py-1.5 rounded-full whitespace-nowrap text-xs font-semibold ${statusStyle[order.status]}`}>
                       {statusLabel[order.status]}
                     </span>
+                    {needsRefund(order) && (
+                      <div className="mt-2 text-xs font-semibold text-red-600">{REFUND_LABEL}</div>
+                    )}
                   </td>
                   <td className="px-6 py-5">
                     <div className="flex items-center gap-3">
@@ -151,7 +169,7 @@ export default function OrdersPage({
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-3xl font-bold" style={{ color: "#1a3a2a" }}>Orders</h1>
-        <p className="text-gray-500 mt-1">Change the status after you confirm the order on WhatsApp</p>
+        <p className="text-gray-500 mt-1">Payments are confirmed by Midtrans. Mark an order as completed once it is done</p>
       </div>
 
       <Suspense

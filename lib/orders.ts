@@ -1,4 +1,5 @@
-export type OrderStatus = "processing" | "completed" | "cancelled";
+/** processing = pembayaran sudah dikonfirmasi Midtrans (lunas). */
+export type OrderStatus = "pending_payment" | "processing" | "completed" | "cancelled" | "expired";
 
 export type OrderItem = {
   book_id: string;
@@ -21,23 +22,74 @@ export type OrderRow = {
   total: number;
   shipping_address: string;
   status: OrderStatus;
+  payment_type: string | null;
+  midtrans_transaction_id: string | null;
+  midtrans_status: string | null;
+  paid_at: string | null;
+  payment_expires_at: string | null;
   created_at: string;
   updated_at: string;
 };
 
-export const ORDER_STATUSES: OrderStatus[] = ["processing", "completed", "cancelled"];
+export const ORDER_STATUSES: OrderStatus[] = [
+  "pending_payment",
+  "processing",
+  "completed",
+  "cancelled",
+  "expired",
+];
 
 export const statusLabel: Record<OrderStatus, string> = {
+  pending_payment: "Pending Payment",
   processing: "Processing",
   completed: "Completed",
   cancelled: "Cancelled",
+  expired: "Expired",
 };
 
 export const statusStyle: Record<OrderStatus, string> = {
+  pending_payment: "bg-blue-100 text-blue-700",
   completed: "bg-green-100 text-green-700",
   processing: "bg-yellow-100 text-yellow-700",
   cancelled: "bg-red-100 text-red-500",
+  expired: "bg-gray-200 text-gray-600",
 };
+
+/** Pesanan yang sudah dibayar. Hanya ini yang dihitung sebagai pendapatan. */
+export function isPaidOrder(order: OrderRow) {
+  return order.status === "processing" || order.status === "completed";
+}
+
+export const REFUND_LABEL = "Dibayar setelah dibatalkan, perlu refund manual";
+
+/**
+ * Uang masuk setelah pesanan dibatalkan atau kedaluwarsa. Edge Function tidak
+ * mengubah status pesanan ini, hanya mencatat pembayarannya.
+ * Tandanya hilang kalau refund dilakukan lewat Midtrans (status jadi refund).
+ */
+export function needsRefund(order: OrderRow) {
+  return (
+    (order.status === "cancelled" || order.status === "expired") &&
+    order.paid_at !== null &&
+    (order.midtrans_status === "settlement" || order.midtrans_status === "capture")
+  );
+}
+
+const paymentTypeLabels: Record<string, string> = {
+  qris: "QRIS",
+  gopay: "GoPay",
+  shopeepay: "ShopeePay",
+  bank_transfer: "Virtual Account",
+  echannel: "Virtual Account (Mandiri)",
+  permata: "Virtual Account (Permata)",
+  credit_card: "Kartu Kredit/Debit",
+  cstore: "Gerai Retail",
+};
+
+export function paymentTypeLabel(type: string | null) {
+  if (!type) return "-";
+  return paymentTypeLabels[type] ?? type.replaceAll("_", " ");
+}
 
 export function isOrderStatus(value: string): value is OrderStatus {
   return (ORDER_STATUSES as string[]).includes(value);

@@ -4,8 +4,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import BookCover from "@/components/BookCover";
 import CompleteOrderButton from "@/components/CompleteOrderButton";
 import {
+  REFUND_LABEL,
   formatDate,
   formatPrice,
+  needsRefund,
+  paymentTypeLabel,
   statusLabel,
   statusStyle,
   type OrderRow,
@@ -95,10 +98,41 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
           )}
         </div>
 
+        <div className="bg-white rounded-2xl shadow-sm p-6 text-sm space-y-3">
+          <div className="font-bold text-gray-900">Payment</div>
+          {needsRefund(order) && (
+            <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs font-semibold">
+              {REFUND_LABEL}
+            </div>
+          )}
+          <div>
+            <div className="text-gray-500 text-xs">Method</div>
+            <div className="text-gray-900">{paymentTypeLabel(order.payment_type)}</div>
+          </div>
+          <div>
+            <div className="text-gray-500 text-xs">Paid At</div>
+            <div className="text-gray-900">{order.paid_at ? formatDate(order.paid_at, true) : "-"}</div>
+          </div>
+          {order.status === "pending_payment" && order.payment_expires_at && (
+            <div>
+              <div className="text-gray-500 text-xs">Pay Before</div>
+              <div className="text-gray-900">{formatDate(order.payment_expires_at, true)}</div>
+            </div>
+          )}
+          <div>
+            <div className="text-gray-500 text-xs">Midtrans Status</div>
+            <div className="text-gray-900">{order.midtrans_status ?? "-"}</div>
+          </div>
+          <div>
+            <div className="text-gray-500 text-xs">Midtrans Transaction ID</div>
+            <div className="text-gray-900 break-all">{order.midtrans_transaction_id ?? "-"}</div>
+          </div>
+        </div>
+
         {order.status === "processing" && (
           <div className="bg-white rounded-2xl shadow-sm p-6 text-sm">
             <p className="text-gray-500 mb-4">
-              Setelah pesanan dikonfirmasi lewat WhatsApp, tandai pesanan ini sebagai selesai.
+              Pesanan ini sudah dibayar. Setelah selesai dikirim, tandai sebagai selesai.
             </p>
             <CompleteOrderButton id={order.id} code={order.order_code} size="lg" />
           </div>

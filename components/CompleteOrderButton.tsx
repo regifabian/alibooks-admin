@@ -99,7 +99,7 @@ export default function CompleteOrderButton({
               Tandai pesanan{" "}
               <span className="font-semibold text-gray-800">#{code}</span>{" "}
               sebagai <span className="font-semibold text-green-700">Completed</span>.
-              Pastikan pesanan sudah dikonfirmasi lewat WhatsApp.
+              Pastikan pesanan sudah selesai diproses dan dikirim.
             </p>
 
             {error && (

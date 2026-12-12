@@ -5,7 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Tandai pesanan sebagai Completed. Hanya pesanan yang masih "processing"
- * yang bisa diselesaikan (pesanan yang sudah dibatalkan user tidak berubah).
+ * (sudah dibayar) yang bisa diselesaikan. Pesanan yang belum dibayar tidak bisa
+ * ditandai lunas dari admin; itu hanya dari konfirmasi Midtrans.
  */
 export async function completeOrder(orderId: number): Promise<{ error?: string }> {
   const supabase = createAdminClient();
@@ -19,7 +20,7 @@ export async function completeOrder(orderId: number): Promise<{ error?: string }
   if (error) return { error: error.message };
   if (!data || data.length === 0) {
     refresh();
-    return { error: "Pesanan sudah tidak berstatus Processing (mungkin dibatalkan customer)." };
+    return { error: "Pesanan sudah tidak berstatus Processing." };
   }
 
   refresh();
