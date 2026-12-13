@@ -66,7 +66,7 @@ See the store at a glance: **revenue**, **total orders**, orders that **need act
 alibooks-admin/
 ├── app/
 │   └── (admin)/
-│       ├── dashboard/       # Summary & charts
+│       ├── page.tsx         # Dashboard: summary & charts
 │       ├── books/           # Book list, add, edit
 │       ├── orders/          # Order list & detail
 │       └── customers/       # Customer list & delete

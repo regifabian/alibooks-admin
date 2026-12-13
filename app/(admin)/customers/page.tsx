@@ -1,6 +1,9 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import DeleteCustomerButton from "@/components/DeleteCustomerButton";
+import { getInitials } from "@/lib/customers";
+import { ordersHref } from "@/lib/orders";
 
 type CustomerRow = {
   id: string;
@@ -8,11 +11,6 @@ type CustomerRow = {
   email: string;
   created_at: string;
 };
-
-function getInitials(name: string) {
-  const parts = name.trim().split(/\s+/).slice(0, 2);
-  return (parts.map((n) => n[0] || "").join("") || "?").toUpperCase();
-}
 
 function formatJoined(iso: string) {
   const d = new Date(iso);
@@ -144,11 +142,20 @@ async function CustomersList({
                     {orderCounts[cust.id] ?? 0}
                   </td>
                   <td className="px-6 py-4">
-                    <DeleteCustomerButton
-                      id={cust.id}
-                      name={cust.username || cust.email}
-                      orderCount={orderCounts[cust.id] ?? 0}
-                    />
+                    <div className="flex items-center gap-4">
+                      <Link
+                        href={ordersHref({ customer: cust.id })}
+                        className="text-sm font-semibold hover:underline"
+                        style={{ color: "#1a3a2a" }}
+                      >
+                        Lihat pesanan ({orderCounts[cust.id] ?? 0})
+                      </Link>
+                      <DeleteCustomerButton
+                        id={cust.id}
+                        name={cust.username || cust.email}
+                        orderCount={orderCounts[cust.id] ?? 0}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}

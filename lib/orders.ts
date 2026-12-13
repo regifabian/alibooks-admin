@@ -95,6 +95,21 @@ export function isOrderStatus(value: string): value is OrderStatus {
   return (ORDER_STATUSES as string[]).includes(value);
 }
 
+/** Link ke halaman Orders dengan filter customer dan/atau status. */
+export function ordersHref({
+  customer,
+  status,
+}: {
+  customer?: string | null;
+  status?: OrderStatus | null;
+}) {
+  const params = new URLSearchParams();
+  if (customer) params.set("customer", customer);
+  if (status) params.set("status", status);
+  const query = params.toString();
+  return query ? `/orders?${query}` : "/orders";
+}
+
 export function formatPrice(val: number | string) {
   const num = typeof val === "number" ? val : parseFloat(val) || 0;
   return "Rp " + num.toLocaleString("id-ID");

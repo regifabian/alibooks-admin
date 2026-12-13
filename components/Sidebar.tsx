@@ -1,12 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const menuItems = [
   {
     label: "Dashboard",
-    href: "/dashboard",
+    href: "/",
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="3" width="7" height="7" />
@@ -67,11 +68,9 @@ export default function Sidebar() {
     <aside className="w-60 min-h-screen flex flex-col" style={{ backgroundColor: "#1a3a2a" }}>
       {/* Logo */}
       <div className="px-6 py-6 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-          </svg>
+        {/* Logo berwarna hijau, jadi diberi latar putih supaya terlihat di sidebar. */}
+        <div className="w-11 h-11 rounded-full bg-white flex items-center justify-center flex-shrink-0">
+          <Image src="/alibooks/icon/logo.webp" alt="" width={34} height={34} preload />
         </div>
         <div>
           <div className="text-white font-bold text-base leading-tight">Ali Books</div>

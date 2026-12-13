@@ -8,6 +8,7 @@ import {
   formatDate,
   formatPrice,
   needsRefund,
+  ordersHref,
   paymentTypeLabel,
   statusLabel,
   statusStyle,
@@ -83,7 +84,12 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
           </div>
           <div>
             <div className="text-gray-500 text-xs">Customer</div>
-            <div className="text-gray-900">{order.customer_username || "-"}</div>
+            <Link
+              href={ordersHref({ customer: order.user_id })}
+              className="text-gray-900 hover:underline"
+            >
+              {order.customer_username || order.customer_email}
+            </Link>
             <div className="text-gray-500">{order.customer_email}</div>
           </div>
           <div>

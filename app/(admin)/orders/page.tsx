@@ -2,7 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import CompleteOrderButton from "@/components/CompleteOrderButton";
+import CustomerFilter from "@/components/CustomerFilter";
+import CustomerSummary from "@/components/CustomerSummary";
 import RefundNotice from "@/components/RefundNotice";
+import type { CustomerOption } from "@/lib/customers";
 import {
   ORDER_STATUSES,
   REFUND_LABEL,
@@ -11,6 +14,7 @@ import {
   isOrderStatus,
   itemCount,
   needsRefund,
+  ordersHref,
   paymentTypeLabel,
   statusLabel,
   statusStyle,
@@ -18,20 +22,52 @@ import {
   type OrderStatus,
 } from "@/lib/orders";
 
-async function OrdersList({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string }>;
-}) {
+type OrdersSearchParams = Promise<{
+  status?: string | string[];
+  customer?: string | string[];
+}>;
+
+/** Nilai pertama kalau parameter yang sama ditulis lebih dari sekali di URL. */
+function firstParam(value: string | string[] | undefined) {
+  return ((Array.isArray(value) ? value[0] : value) ?? "").trim();
+}
+
+async function OrdersList({ searchParams }: { searchParams: OrdersSearchParams }) {
   const sp = await searchParams;
-  const rawStatus = (sp.status ?? "").trim().toLowerCase();
+  const rawStatus = firstParam(sp.status).toLowerCase();
+  const rawCustomer = firstParam(sp.customer).toLowerCase();
   const activeStatus: OrderStatus | null = isOrderStatus(rawStatus) ? rawStatus : null;
 
   const supabase = createAdminClient();
-  const { data, error } = await supabase
+  const [customersResult, orderUsersResult] = await Promise.all([
+    supabase.from("customers").select("id, username, email, avatar_url"),
+    supabase.from("orders").select("user_id"),
+  ]);
+
+  // Jumlah pesanan per customer (semua status) untuk dropdown.
+  const orderCounts: Record<string, number> = {};
+  for (const row of (orderUsersResult.data as { user_id: string }[] | null) ?? []) {
+    orderCounts[row.user_id] = (orderCounts[row.user_id] ?? 0) + 1;
+  }
+
+  // Pesanan terbanyak di atas, jadi customer tanpa pesanan ada di paling bawah.
+  const customers = ((customersResult.data as Omit<CustomerOption, "orderCount">[] | null) ?? [])
+    .map((c): CustomerOption => ({ ...c, orderCount: orderCounts[c.id] ?? 0 }))
+    .sort(
+      (a, b) =>
+        b.orderCount - a.orderCount ||
+        (a.username || a.email).localeCompare(b.username || b.email)
+    );
+
+  // Id dari URL hanya dipakai kalau cocok dengan customer yang ada.
+  const customer = customers.find((c) => c.id === rawCustomer) ?? null;
+
+  let ordersQuery = supabase
     .from("orders")
     .select("*")
     .order("created_at", { ascending: false });
+  if (customer) ordersQuery = ordersQuery.eq("user_id", customer.id);
+  const { data, error } = await ordersQuery;
 
   const allOrders = (data as OrderRow[] | null) ?? [];
   const orders = activeStatus
@@ -52,6 +88,33 @@ async function OrdersList({
     <>
       <RefundNotice orders={allOrders} />
 
+      <CustomerFilter
+        customers={customers}
+        selectedId={customer?.id ?? null}
+        status={activeStatus}
+      />
+
+      {customersResult.error ? (
+        <p className="mb-4 text-sm text-red-600">
+          Gagal memuat daftar customer: {customersResult.error.message}. Menampilkan semua pesanan.
+        </p>
+      ) : (
+        rawCustomer &&
+        !customer && (
+          <p className="mb-4 text-sm text-yellow-700">
+            Customer tidak ditemukan. Menampilkan semua pesanan.
+          </p>
+        )
+      )}
+
+      {customer && !error && (
+        <CustomerSummary
+          customer={customer}
+          orders={allOrders}
+          clearHref={ordersHref({ status: activeStatus })}
+        />
+      )}
+
       {/* Filter Tabs */}
       <div className="flex flex-wrap gap-2 mb-5">
         {filters.map((f) => {
@@ -59,7 +122,7 @@ async function OrdersList({
           return (
             <Link
               key={f.label}
-              href={f.key ? `/orders?status=${f.key}` : "/orders"}
+              href={ordersHref({ customer: customer?.id, status: f.key })}
               className="px-5 py-2 rounded-xl text-sm font-semibold transition-colors"
               style={
                 active
@@ -90,8 +153,10 @@ async function OrdersList({
       ) : orders.length === 0 ? (
         <div className="bg-white rounded-2xl shadow-sm p-10 text-center text-gray-500 text-sm">
           {activeStatus
-            ? `Tidak ada pesanan berstatus ${statusLabel[activeStatus]}.`
-            : "Belum ada pesanan dari app."}
+            ? `Tidak ada pesanan berstatus ${statusLabel[activeStatus]}${customer ? " dari customer ini" : ""}.`
+            : customer
+              ? "Customer ini belum punya pesanan."
+              : "Belum ada pesanan dari app."}
         </div>
       ) : (
         <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
@@ -99,7 +164,8 @@ async function OrdersList({
             <thead>
               <tr className="border-b text-sm text-gray-500">
                 <th className="px-6 py-4 text-left font-medium">Order</th>
-                <th className="px-6 py-4 text-left font-medium">Customer</th>
+                {/* Saat difilter per customer, isi kolom ini sama semua dan sudah ada di ringkasan. */}
+                {!customer && <th className="px-6 py-4 text-left font-medium">Customer</th>}
                 <th className="px-6 py-4 text-left font-medium">Items</th>
                 <th className="px-6 py-4 text-left font-medium">Total</th>
                 <th className="px-6 py-4 text-left font-medium">Payment</th>
@@ -116,9 +182,16 @@ async function OrdersList({
                       #{order.order_code}
                     </Link>
                   </td>
-                  <td className="px-6 py-5 text-gray-700 text-sm">
-                    {order.customer_username || order.customer_email}
-                  </td>
+                  {!customer && (
+                    <td className="px-6 py-5 text-gray-700 text-sm">
+                      <Link
+                        href={ordersHref({ customer: order.user_id, status: activeStatus })}
+                        className="hover:underline"
+                      >
+                        {order.customer_username || order.customer_email}
+                      </Link>
+                    </td>
+                  )}
                   <td className="px-6 py-5 text-gray-700 text-sm">{itemCount(order.items)}</td>
                   <td className="px-6 py-5 text-gray-700 text-sm">{formatPrice(order.total)}</td>
                   <td className="px-6 py-5 text-gray-700 text-sm">
@@ -159,11 +232,7 @@ async function OrdersList({
   );
 }
 
-export default function OrdersPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ status?: string }>;
-}) {
+export default function OrdersPage({ searchParams }: { searchParams: OrdersSearchParams }) {
   return (
     <div>
       {/* Header */}
