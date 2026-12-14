@@ -1,29 +1,24 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
-import RefundNotice from "@/components/RefundNotice";
 import {
-  ORDER_STATUSES,
+  OrderStatusDonut,
+  OrdersBarChart,
+  Sparkline,
+  type DayStat,
+} from "@/components/DashboardCharts";
+import PageHeader from "@/components/PageHeader";
+import RefundNotice from "@/components/RefundNotice";
+import StatusBadge from "@/components/StatusBadge";
+import {
   formatDate,
   formatPrice,
   isPaidOrder,
-  statusLabel,
-  statusStyle,
   type OrderRow,
   type OrderStatus,
 } from "@/lib/orders";
 
-const BRAND = "#1a3a2a";
 const TIME_ZONE = "Asia/Jakarta";
-
-/** Warna bar per status — sama dengan badge status di halaman Orders. */
-const statusBarColor: Record<OrderStatus, string> = {
-  pending_payment: "#3b82f6",
-  processing: "#eab308",
-  completed: "#16a34a",
-  cancelled: "#ef4444",
-  expired: "#9ca3af",
-};
 
 /** Kunci tanggal (YYYY-MM-DD) dalam zona waktu WIB. */
 function dayKey(d: Date) {
@@ -53,32 +48,38 @@ function StatCard({
 }) {
   const body = (
     <div
-      className={`bg-white rounded-2xl p-5 flex items-center gap-4 shadow-sm h-full transition-shadow ${
-        href ? "hover:shadow-md" : ""
-      } ${highlight ? "ring-2 ring-yellow-400" : ""}`}
+      className={`card flex h-full items-center gap-4 p-5 transition-shadow duration-200 ${
+        href ? "hover:shadow-float" : ""
+      } ${highlight ? "bg-[#fff8e8] ring-1 ring-[#f0cf85]" : ""}`}
     >
-      <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: BRAND }}>
+      <div
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
+          highlight ? "bg-[#fbe3ae] text-[#7a5200]" : "bg-mint text-leaf"
+        }`}
+      >
         {icon}
       </div>
       <div className="min-w-0">
-        <div className="text-sm text-gray-500">{label}</div>
-        <div className="text-2xl font-bold truncate" style={{ color: BRAND }}>{value}</div>
-        {hint && <div className="text-xs text-gray-400 truncate">{hint}</div>}
+        <div className="text-sm text-sage">{label}</div>
+        <div className="truncate font-display text-3xl leading-tight font-bold text-forest">{value}</div>
+        {hint && (
+          <div className={`text-xs ${highlight ? "font-semibold text-[#7a5200]" : "text-sage"}`}>{hint}</div>
+        )}
       </div>
     </div>
   );
-  return href ? <Link href={href}>{body}</Link> : body;
+  return href ? (
+    <Link href={href} className="block rounded-card">
+      {body}
+    </Link>
+  ) : (
+    body
+  );
 }
 
 const icons = {
-  revenue: (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="12" y1="1" x2="12" y2="23" />
-      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-    </svg>
-  ),
   orders: (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
       <polyline points="14 2 14 8 20 8" />
       <line x1="16" y1="13" x2="8" y2="13" />
@@ -86,13 +87,13 @@ const icons = {
     </svg>
   ),
   pending: (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="10" />
       <polyline points="12 6 12 12 16 14" />
     </svg>
   ),
   customers: (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
       <circle cx="9" cy="7" r="4" />
       <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -100,7 +101,7 @@ const icons = {
     </svg>
   ),
   books: (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
     </svg>
@@ -119,18 +120,26 @@ function Card({
   className?: string;
 }) {
   return (
-    <div className={`bg-white rounded-2xl shadow-sm overflow-hidden flex flex-col ${className}`}>
-      <div className="px-6 py-4 border-b flex items-center justify-between">
-        <h2 className="text-lg font-bold" style={{ color: BRAND }}>{title}</h2>
+    <section className={`card flex flex-col p-6 ${className}`}>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="card-title">{title}</h2>
         {action}
       </div>
       <div className="flex-1">{children}</div>
-    </div>
+    </section>
+  );
+}
+
+function ViewAll() {
+  return (
+    <Link href="/orders" className="btn btn-sm btn-ghost -mr-3">
+      View all
+    </Link>
   );
 }
 
 function Empty({ text }: { text: string }) {
-  return <div className="px-6 py-10 text-center text-sm text-gray-400">{text}</div>;
+  return <div className="card-message">{text}</div>;
 }
 
 async function DashboardContent() {
@@ -172,7 +181,7 @@ async function DashboardContent() {
   // ── Order 7 hari terakhir (hanya yang sudah dibayar) ────────
   const now = new Date();
   const todayKey = dayKey(now);
-  const days = Array.from({ length: 7 }, (_, i) => {
+  const days: DayStat[] = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(now.getTime() - (6 - i) * 24 * 60 * 60 * 1000);
     return {
       key: dayKey(d),
@@ -189,7 +198,6 @@ async function DashboardContent() {
     days[i].count += 1;
     days[i].value += Number(o.total || 0);
   }
-  const maxDay = Math.max(...days.map((d) => d.count), 1);
   const weekOrders = days.reduce((s, d) => s + d.count, 0);
   const todayOrders = days.find((d) => d.key === todayKey)?.count ?? 0;
 
@@ -212,221 +220,156 @@ async function DashboardContent() {
   return (
     <>
       {errors.length > 0 && (
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-sm mb-6">
+        <div className="notice-error mb-6">
           Sebagian data gagal dimuat: {errors.join("; ")}
         </div>
       )}
 
       <RefundNotice orders={orders} />
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-5 gap-5 mb-6">
-        <StatCard
-          label="Revenue"
-          value={compactRupiah(revenue)}
-          hint={`${paidOrders.length} paid orders`}
-          icon={icons.revenue}
-        />
-        <StatCard
-          label="Total Orders"
-          value={orders.length.toString()}
-          hint={`${todayOrders} paid today · ${weekOrders} this week`}
-          href="/orders"
-          icon={icons.orders}
-        />
-        <StatCard
-          label="Need Action"
-          value={statusCount.processing.toString()}
-          hint={statusCount.processing > 0 ? `${compactRupiah(processingValue)} to process` : "All caught up"}
-          href="/orders?status=processing"
-          highlight={statusCount.processing > 0}
-          icon={icons.pending}
-        />
-        <StatCard
-          label="Customers"
-          value={customers.length.toString()}
-          hint={`+${newCustomers} this week`}
-          href="/customers"
-          icon={icons.customers}
-        />
-        <StatCard
-          label="Total Books"
-          value={books.length.toString()}
-          hint={`${catEntries.length} categories`}
-          href="/books"
-          icon={icons.books}
-        />
+      <div className="mb-5 grid gap-5 xl:grid-cols-2">
+        {/* Pendapatan: pusat perhatian halaman ini */}
+        <section className="flex flex-col justify-between gap-6 overflow-hidden rounded-panel bg-linear-to-br from-forest to-leaf p-7 text-white shadow-float">
+          <div>
+            <h2 className="text-sm font-semibold text-white/85">Revenue</h2>
+            <div className="mt-2 font-display text-6xl leading-none font-bold tracking-tight sm:text-7xl">
+              {compactRupiah(revenue)}
+            </div>
+            <div className="mt-3 text-sm text-white/85">{paidOrders.length} paid orders</div>
+          </div>
+          <div>
+            <Sparkline days={days} />
+            <div className="mt-2 flex justify-between text-xs text-white/85">
+              <span>{days[0].date}</span>
+              <span>{days[days.length - 1].date}</span>
+            </div>
+          </div>
+        </section>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <StatCard
+            label="Total Orders"
+            value={orders.length.toString()}
+            hint={`${todayOrders} paid today · ${weekOrders} this week`}
+            href="/orders"
+            icon={icons.orders}
+          />
+          <StatCard
+            label="Need Action"
+            value={statusCount.processing.toString()}
+            hint={statusCount.processing > 0 ? `${compactRupiah(processingValue)} to process` : "All caught up"}
+            href="/orders?status=processing"
+            highlight={statusCount.processing > 0}
+            icon={icons.pending}
+          />
+          <StatCard
+            label="Customers"
+            value={customers.length.toString()}
+            hint={`+${newCustomers} this week`}
+            href="/customers"
+            icon={icons.customers}
+          />
+          <StatCard
+            label="Total Books"
+            value={books.length.toString()}
+            hint={`${catEntries.length} categories`}
+            href="/books"
+            icon={icons.books}
+          />
+        </div>
       </div>
 
-      <div className="grid grid-cols-5 gap-5 mb-6">
+      <div className="mb-5 grid gap-5 xl:grid-cols-5">
         {/* Orders last 7 days */}
         <Card
           title="Orders — Last 7 Days"
-          className="col-span-3"
-          action={<span className="text-sm text-gray-500">{weekOrders} orders</span>}
+          className="xl:col-span-3"
+          action={<span className="text-sm text-sage">{weekOrders} orders</span>}
         >
-          <div className="px-6 pt-6 pb-4">
-            <div className="flex items-end gap-3 h-44 border-b border-gray-200">
-              {days.map((d) => (
-                <div key={d.key} className="group relative flex-1 h-full flex flex-col justify-end items-center">
-                  {/* Tooltip */}
-                  <div className="pointer-events-none absolute bottom-full mb-1 hidden group-hover:block z-10 whitespace-nowrap rounded-lg bg-gray-900 px-3 py-2 text-xs text-white shadow-lg">
-                    <div className="font-semibold">{d.date}</div>
-                    <div>{d.count} orders · {formatPrice(d.value)}</div>
-                  </div>
-                  {d.count > 0 && (
-                    <span className="text-xs font-semibold text-gray-700 mb-1">{d.count}</span>
-                  )}
-                  <div
-                    className="w-full max-w-10 rounded-t transition-opacity group-hover:opacity-80"
-                    style={{
-                      height: `${(d.count / maxDay) * 85}%`,
-                      minHeight: d.count > 0 ? 4 : 0,
-                      backgroundColor: BRAND,
-                    }}
-                  />
-                </div>
-              ))}
+          <div className="flex h-full flex-col">
+            <div className="flex-1">
+              <OrdersBarChart days={days} todayKey={todayKey} />
             </div>
-            <div className="flex gap-3 mt-2">
-              {days.map((d) => (
-                <div
-                  key={d.key}
-                  className={`flex-1 text-center text-xs ${d.key === todayKey ? "font-bold text-gray-900" : "text-gray-500"}`}
-                >
-                  {d.key === todayKey ? "Today" : d.label}
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-gray-400 mt-3">Only paid orders are counted. Hover a bar for details.</p>
+            <p className="mt-4 text-xs text-sage">Only paid orders are counted. Hover a bar for details.</p>
           </div>
         </Card>
 
         {/* Order status */}
-        <Card title="Order Status" className="col-span-2" action={<Link href="/orders" className="text-sm font-semibold text-gray-500 hover:text-gray-800">View all</Link>}>
+        <Card title="Order Status" className="xl:col-span-2" action={<ViewAll />}>
           {orders.length === 0 ? (
             <Empty text="Belum ada pesanan." />
           ) : (
-            <div className="p-6">
-              <div className="flex h-3 rounded-full overflow-hidden gap-0.5 mb-6 bg-gray-100">
-                {ORDER_STATUSES.map((s) =>
-                  statusCount[s] > 0 ? (
-                    <div
-                      key={s}
-                      title={`${statusLabel[s]}: ${statusCount[s]}`}
-                      style={{ width: `${(statusCount[s] / orders.length) * 100}%`, backgroundColor: statusBarColor[s] }}
-                    />
-                  ) : null
-                )}
-              </div>
-              <div className="flex flex-col gap-3">
-                {ORDER_STATUSES.map((s) => (
-                  <Link
-                    key={s}
-                    href={`/orders?status=${s}`}
-                    className="flex items-center justify-between rounded-xl px-3 py-2 hover:bg-gray-50"
-                  >
-                    <span className="flex items-center gap-3 text-sm text-gray-700">
-                      <span className="w-3 h-3 rounded-full" style={{ backgroundColor: statusBarColor[s] }} />
-                      {statusLabel[s]}
-                    </span>
-                    <span className="text-sm text-gray-900">
-                      <span className="font-bold">{statusCount[s]}</span>
-                      <span className="text-gray-400 ml-2">
-                        {Math.round((statusCount[s] / orders.length) * 100)}%
-                      </span>
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
+            <OrderStatusDonut counts={statusCount} total={orders.length} />
           )}
         </Card>
       </div>
 
-      <div className="grid grid-cols-5 gap-5">
+      <div className="grid gap-5 xl:grid-cols-5">
         {/* Recent orders */}
-        <Card
-          title="Recent Orders"
-          className="col-span-3"
-          action={<Link href="/orders" className="text-sm font-semibold text-gray-500 hover:text-gray-800">View all</Link>}
-        >
+        <Card title="Recent Orders" className="xl:col-span-3" action={<ViewAll />}>
           {recentOrders.length === 0 ? (
             <Empty text="Belum ada pesanan dari app." />
           ) : (
-            <table className="w-full">
-              <thead>
-                <tr className="text-sm text-gray-500 border-b">
-                  <th className="px-6 py-3 text-left font-medium">Order</th>
-                  <th className="px-6 py-3 text-left font-medium">Customer</th>
-                  <th className="px-6 py-3 text-left font-medium">Date</th>
-                  <th className="px-6 py-3 text-left font-medium">Total</th>
-                  <th className="px-6 py-3 text-left font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentOrders.map((order) => (
-                  <tr key={order.id} className="border-b last:border-0 text-sm hover:bg-gray-50">
-                    <td className="px-6 py-4">
-                      <Link href={`/orders/${order.id}`} className="font-medium text-gray-800 hover:underline">
-                        #{order.order_code}
-                      </Link>
-                    </td>
-                    <td className="px-6 py-4 text-gray-700">{order.customer_username || order.customer_email}</td>
-                    <td className="px-6 py-4 text-gray-700">{formatDate(order.created_at)}</td>
-                    <td className="px-6 py-4 text-gray-700">{formatPrice(order.total)}</td>
-                    <td className="px-6 py-4">
-                      <span className={`px-3 py-1 rounded-full whitespace-nowrap text-xs font-semibold ${statusStyle[order.status]}`}>
-                        {statusLabel[order.status]}
+            <ul className="flex flex-col gap-2.5">
+              {recentOrders.map((order) => (
+                <li key={order.id}>
+                  <Link
+                    href={`/orders/${order.id}`}
+                    className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-inner bg-page/70 px-4 py-3 text-sm transition-colors duration-200 hover:bg-mint"
+                  >
+                    <span className="min-w-40 flex-1">
+                      <span className="block font-bold tabular-nums">#{order.order_code}</span>
+                      <span className="block text-xs text-sage">
+                        {order.customer_username || order.customer_email} · {formatDate(order.created_at)}
                       </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </span>
+                    <span className="font-semibold tabular-nums">{formatPrice(order.total)}</span>
+                    <span className="sm:w-36 sm:text-right">
+                      <StatusBadge status={order.status} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
         </Card>
 
         {/* Books per category — mengisi tinggi penuh di samping Recent Orders */}
         <Card
           title="Books per Category"
-          className="col-span-2"
-          action={<span className="text-sm text-gray-500">{books.length} books</span>}
+          className="xl:col-span-2"
+          action={<span className="text-sm text-sage">{books.length} books</span>}
         >
           {catEntries.length === 0 ? (
             <Empty text="Belum ada kategori." />
           ) : (
-            <div className="h-full flex flex-col">
-              <div className="flex-1 p-6 flex flex-col justify-evenly gap-5">
+            <div className="flex h-full flex-col gap-7">
+              <div className="flex flex-1 flex-col justify-evenly gap-6">
                 {catEntries.map(([name, count]) => (
-                  <Link key={name} href={`/books?category=${encodeURIComponent(name)}`} className="block group">
-                    <div className="flex justify-between text-sm mb-1.5">
-                      <span className="font-medium text-gray-800 group-hover:underline">{name}</span>
-                      <span className="text-gray-900">
+                  <Link key={name} href={`/books?category=${encodeURIComponent(name)}`} className="group block rounded-inner">
+                    <div className="mb-2 flex justify-between text-sm">
+                      <span className="font-semibold group-hover:underline">{name}</span>
+                      <span className="tabular-nums">
                         <span className="font-bold">{count}</span>
-                        <span className="text-gray-400 ml-2">
+                        <span className="ml-2 text-sage">
                           {books.length > 0 ? Math.round((count / books.length) * 100) : 0}%
                         </span>
                       </span>
                     </div>
-                    <div className="h-2.5 bg-gray-200 rounded-full overflow-hidden">
+                    <div className="h-2.5 overflow-hidden rounded-full bg-mint">
                       <div
-                        className="h-full rounded-full"
-                        style={{ width: `${Math.round((count / maxCat) * 100)}%`, backgroundColor: BRAND }}
+                        className="h-full rounded-full bg-linear-to-r from-leaf to-moss"
+                        style={{ width: `${Math.round((count / maxCat) * 100)}%` }}
                       />
                     </div>
                   </Link>
                 ))}
               </div>
-              <div className="px-6 py-4 border-t bg-gray-50 flex items-center justify-between">
-                <Link href="/books" className="text-sm font-semibold text-gray-500 hover:text-gray-800">
+              <div className="flex items-center justify-between">
+                <Link href="/books" className="btn btn-ghost -ml-3">
                   Manage books
                 </Link>
-                <Link
-                  href="/books/add"
-                  className="px-4 py-2 rounded-xl text-sm font-semibold text-white hover:opacity-90"
-                  style={{ backgroundColor: BRAND }}
-                >
+                <Link href="/books/add" className="btn btn-primary">
                   + Add Book
                 </Link>
               </div>
@@ -441,15 +384,11 @@ async function DashboardContent() {
 export default function DashboardPage() {
   return (
     <div>
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold" style={{ color: BRAND }}>Dashboard</h1>
-        <p className="text-gray-500 mt-1">Overview of your store</p>
-      </div>
+      <PageHeader title="Dashboard" subtitle="Overview of your store" />
 
       <Suspense
         fallback={
-          <div className="bg-white rounded-2xl shadow-sm p-10 text-center text-gray-400 text-sm">
+          <div className="card card-message">
             Memuat dashboard...
           </div>
         }

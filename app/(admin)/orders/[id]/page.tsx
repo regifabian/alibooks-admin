@@ -3,17 +3,26 @@ import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import BookCover from "@/components/BookCover";
 import CompleteOrderButton from "@/components/CompleteOrderButton";
+import PageHeader from "@/components/PageHeader";
+import RefundBadge from "@/components/RefundBadge";
+import StatusBadge from "@/components/StatusBadge";
 import {
-  REFUND_LABEL,
   formatDate,
   formatPrice,
   needsRefund,
   ordersHref,
   paymentTypeLabel,
-  statusLabel,
-  statusStyle,
   type OrderRow,
 } from "@/lib/orders";
+
+function Info({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="mb-0.5 text-xs text-sage">{label}</div>
+      {children}
+    </div>
+  );
+}
 
 async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -22,7 +31,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
 
   if (error || !data) {
     return (
-      <div className="bg-white rounded-2xl shadow-sm p-10 text-center text-gray-500 text-sm">
+      <div className="card card-message">
         {error ? `Gagal memuat pesanan: ${error.message}` : "Pesanan tidak ditemukan."}
       </div>
     );
@@ -32,116 +41,90 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const items = order.items ?? [];
 
   return (
-    <div className="grid grid-cols-3 gap-6 items-start">
+    <div className="grid items-start gap-5 text-sm xl:grid-cols-3">
       {/* Items */}
-      <div className="col-span-2 bg-white rounded-2xl shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b font-semibold text-gray-900">Items</div>
-        {items.map((item, i) => (
-          <div key={`${item.book_id}-${i}`} className="flex items-center gap-4 px-6 py-4 border-b last:border-0">
-            <div className="w-12 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-[#1a3a2a]">
-              <BookCover src={item.image_url} alt={item.title} fit="contain" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="font-semibold text-gray-900 text-sm">{item.title}</div>
-              <div className="text-xs text-gray-500">{item.author}</div>
-              <div className="text-xs text-gray-500 mt-1">
-                {item.quantity} x {formatPrice(item.price)}
+      <section className="card p-6 xl:col-span-2">
+        <h2 className="card-title mb-4">Items</h2>
+        <ul className="flex flex-col gap-2.5">
+          {items.map((item, i) => (
+            <li key={`${item.book_id}-${i}`} className="flex items-center gap-4 rounded-inner bg-page/70 p-3 pr-5">
+              <div className="h-18 w-12 shrink-0 overflow-hidden rounded-lg bg-mint shadow-card">
+                <BookCover src={item.image_url} alt={item.title} />
               </div>
-            </div>
-            <div className="font-semibold text-gray-900 text-sm">
-              {formatPrice(Number(item.price) * Number(item.quantity))}
-            </div>
-          </div>
-        ))}
-        <div className="px-6 py-4 bg-gray-50 text-sm space-y-1">
-          <div className="flex justify-between text-gray-600">
+              <div className="min-w-0 flex-1">
+                <div className="font-bold">{item.title}</div>
+                <div className="text-xs text-sage">{item.author}</div>
+                <div className="mt-1 text-xs text-sage tabular-nums">
+                  {item.quantity} x {formatPrice(item.price)}
+                </div>
+              </div>
+              <div className="font-bold tabular-nums">
+                {formatPrice(Number(item.price) * Number(item.quantity))}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-5 space-y-2 px-5 tabular-nums">
+          <div className="flex justify-between text-sage">
             <span>Subtotal</span>
             <span>{formatPrice(order.subtotal)}</span>
           </div>
-          <div className="flex justify-between text-gray-600">
+          <div className="flex justify-between text-sage">
             <span>Fee Delivery</span>
             <span>{formatPrice(order.delivery_fee)}</span>
           </div>
-          <div className="flex justify-between font-bold text-gray-900 pt-2 border-t mt-2">
+          <div className="flex items-baseline justify-between pt-1 font-bold">
             <span>Total</span>
-            <span>{formatPrice(order.total)}</span>
+            <span className="font-display text-2xl">{formatPrice(order.total)}</span>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Info */}
-      <div className="space-y-6">
-        <div className="bg-white rounded-2xl shadow-sm p-6 text-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="font-bold text-gray-900">#{order.order_code}</span>
-            <span className={`px-4 py-1.5 rounded-full text-xs font-semibold ${statusStyle[order.status]}`}>
-              {statusLabel[order.status]}
-            </span>
+      <div className="grid gap-5 md:max-xl:grid-cols-2">
+        <section className="card space-y-4 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="card-title">#{order.order_code}</h2>
+            <StatusBadge status={order.status} />
           </div>
-          <div>
-            <div className="text-gray-500 text-xs">Date</div>
-            <div className="text-gray-900">{formatDate(order.created_at, true)}</div>
-          </div>
-          <div>
-            <div className="text-gray-500 text-xs">Customer</div>
-            <Link
-              href={ordersHref({ customer: order.user_id })}
-              className="text-gray-900 hover:underline"
-            >
+          <Info label="Date">{formatDate(order.created_at, true)}</Info>
+          <Info label="Customer">
+            <Link href={ordersHref({ customer: order.user_id })} className="font-semibold hover:underline">
               {order.customer_username || order.customer_email}
             </Link>
-            <div className="text-gray-500">{order.customer_email}</div>
-          </div>
-          <div>
-            <div className="text-gray-500 text-xs">Shipping Address</div>
-            <div className="text-gray-900 whitespace-pre-line">{order.shipping_address || "-"}</div>
-          </div>
+            <div className="break-all text-sage">{order.customer_email}</div>
+          </Info>
           {order.status !== "processing" && (
-            <div>
-              <div className="text-gray-500 text-xs">Last Updated</div>
-              <div className="text-gray-900">{formatDate(order.updated_at, true)}</div>
-            </div>
+            <Info label="Last Updated">{formatDate(order.updated_at, true)}</Info>
           )}
-        </div>
+        </section>
 
-        <div className="bg-white rounded-2xl shadow-sm p-6 text-sm space-y-3">
-          <div className="font-bold text-gray-900">Payment</div>
-          {needsRefund(order) && (
-            <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs font-semibold">
-              {REFUND_LABEL}
-            </div>
-          )}
-          <div>
-            <div className="text-gray-500 text-xs">Method</div>
-            <div className="text-gray-900">{paymentTypeLabel(order.payment_type)}</div>
-          </div>
-          <div>
-            <div className="text-gray-500 text-xs">Paid At</div>
-            <div className="text-gray-900">{order.paid_at ? formatDate(order.paid_at, true) : "-"}</div>
-          </div>
+        <section className="card p-6">
+          <h2 className="card-title mb-3">Shipping Address</h2>
+          <div className="leading-relaxed whitespace-pre-line">{order.shipping_address || "-"}</div>
+        </section>
+
+        <section className="card space-y-4 p-6">
+          <h2 className="card-title">Payment</h2>
+          {needsRefund(order) && <RefundBadge />}
+          <Info label="Method">{paymentTypeLabel(order.payment_type)}</Info>
+          <Info label="Paid At">{order.paid_at ? formatDate(order.paid_at, true) : "-"}</Info>
           {order.status === "pending_payment" && order.payment_expires_at && (
-            <div>
-              <div className="text-gray-500 text-xs">Pay Before</div>
-              <div className="text-gray-900">{formatDate(order.payment_expires_at, true)}</div>
-            </div>
+            <Info label="Pay Before">{formatDate(order.payment_expires_at, true)}</Info>
           )}
-          <div>
-            <div className="text-gray-500 text-xs">Midtrans Status</div>
-            <div className="text-gray-900">{order.midtrans_status ?? "-"}</div>
-          </div>
-          <div>
-            <div className="text-gray-500 text-xs">Midtrans Transaction ID</div>
-            <div className="text-gray-900 break-all">{order.midtrans_transaction_id ?? "-"}</div>
-          </div>
-        </div>
+          <Info label="Midtrans Status">{order.midtrans_status ?? "-"}</Info>
+          <Info label="Midtrans Transaction ID">
+            <span className="break-all">{order.midtrans_transaction_id ?? "-"}</span>
+          </Info>
+        </section>
 
         {order.status === "processing" && (
-          <div className="bg-white rounded-2xl shadow-sm p-6 text-sm">
-            <p className="text-gray-500 mb-4">
+          <section className="card p-6">
+            <p className="mb-4 text-sage">
               Pesanan ini sudah dibayar. Setelah selesai dikirim, tandai sebagai selesai.
             </p>
             <CompleteOrderButton id={order.id} code={order.order_code} size="lg" />
-          </div>
+          </section>
         )}
       </div>
     </div>
@@ -155,21 +138,21 @@ export default function OrderDetailPage({
 }) {
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold" style={{ color: "#1a3a2a" }}>
-          Order Detail
-        </h1>
-        <p className="text-gray-500 mt-1 text-sm">
-          <Link href="/orders" className="hover:underline">
-            Orders
-          </Link>
-          {" / Detail"}
-        </p>
-      </div>
+      <PageHeader
+        title="Order Detail"
+        subtitle={
+          <>
+            <Link href="/orders" className="hover:underline">
+              Orders
+            </Link>
+            {" / Detail"}
+          </>
+        }
+      />
 
       <Suspense
         fallback={
-          <div className="bg-white rounded-2xl shadow-sm p-10 text-center text-gray-400 text-sm">
+          <div className="card card-message">
             Memuat pesanan...
           </div>
         }

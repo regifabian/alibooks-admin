@@ -23,7 +23,7 @@ export default function CategoryImage({
   if (!imageSrc || failedSrc === imageSrc) {
     return (
       <div
-        className="rounded-xl flex items-center justify-center text-white font-bold flex-shrink-0"
+        className="rounded-field flex items-center justify-center text-white font-bold flex-shrink-0"
         style={{
           width: size,
           height: size,
@@ -38,7 +38,7 @@ export default function CategoryImage({
 
   return (
     <div
-      className="rounded-xl bg-white border border-gray-200 flex items-center justify-center p-1.5 flex-shrink-0"
+      className="rounded-field bg-white flex items-center justify-center p-1.5 flex-shrink-0"
       style={{ width: size, height: size }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

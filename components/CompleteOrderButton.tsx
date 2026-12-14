@@ -53,32 +53,29 @@ export default function CompleteOrderButton({
         type="button"
         onClick={() => setOpen(true)}
         disabled={isPending}
-        className={`rounded-xl font-semibold text-white disabled:opacity-50 transition-opacity hover:opacity-90 ${
-          size === "lg" ? "px-6 py-3 text-sm" : "px-4 py-1.5 text-xs"
-        }`}
-        style={{ backgroundColor: "#1a3a2a" }}
+        className={`btn btn-primary ${size === "lg" ? "px-6 py-3" : "btn-sm"}`}
       >
         {isPending ? "Saving..." : "Selesai"}
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="modal-backdrop"
           onClick={close}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby={`complete-order-title-${id}`}
-            className="w-full max-w-sm rounded-2xl bg-white p-6 text-left shadow-xl"
+            className="modal-panel max-w-sm text-left"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-mint">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#15803d"
+                stroke="#2f7a4b"
                 strokeWidth={2.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -90,20 +87,19 @@ export default function CompleteOrderButton({
 
             <h2
               id={`complete-order-title-${id}`}
-              className="text-center text-lg font-bold"
-              style={{ color: "#1a3a2a" }}
+              className="card-title text-center text-xl"
             >
               Selesaikan Pesanan?
             </h2>
-            <p className="mt-2 text-center text-sm text-gray-500 whitespace-normal">
+            <p className="mt-2 text-center text-sm text-sage whitespace-normal">
               Tandai pesanan{" "}
-              <span className="font-semibold text-gray-800">#{code}</span>{" "}
-              sebagai <span className="font-semibold text-green-700">Completed</span>.
+              <span className="font-semibold text-forest">#{code}</span>{" "}
+              sebagai <span className="font-semibold text-leaf">Completed</span>.
               Pastikan pesanan sudah selesai diproses dan dikirim.
             </p>
 
             {error && (
-              <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-center text-xs text-red-600 whitespace-normal">
+              <p className="notice-error mt-4 px-3 py-2 text-center text-xs whitespace-normal">
                 Gagal menyelesaikan pesanan: {error}
               </p>
             )}
@@ -113,7 +109,7 @@ export default function CompleteOrderButton({
                 type="button"
                 onClick={close}
                 disabled={isPending}
-                className="flex-1 rounded-xl border border-red-500 bg-red-50 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-100 disabled:opacity-50"
+                className="btn btn-danger-ghost flex-1 bg-[#fdecea]"
               >
                 Batal
               </button>
@@ -121,8 +117,7 @@ export default function CompleteOrderButton({
                 type="button"
                 onClick={handleConfirm}
                 disabled={isPending}
-                className="flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-                style={{ backgroundColor: "#1a3a2a" }}
+                className="btn btn-primary flex-1"
               >
                 {isPending ? "Menyimpan..." : "Ya, Selesai"}
               </button>

@@ -7,9 +7,11 @@ import { createClient } from "@/lib/supabase/client";
 export default function DeleteBookButton({
   id,
   title,
+  className = "",
 }: {
   id: string | number;
   title: string;
+  className?: string;
 }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const router = useRouter();
@@ -36,7 +38,7 @@ export default function DeleteBookButton({
       type="button"
       onClick={handleDelete}
       disabled={isDeleting}
-      className="text-sm font-semibold text-red-500 hover:text-red-700 disabled:opacity-50"
+      className={className}
     >
       {isDeleting ? "Deleting..." : "Delete"}
     </button>

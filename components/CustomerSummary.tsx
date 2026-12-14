@@ -20,34 +20,33 @@ export default function CustomerSummary({
   const name = customer.username || customer.email;
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-6 mb-5 flex flex-wrap items-center gap-x-10 gap-y-4">
+    <div className="card mb-6 flex p-6 flex-wrap items-center gap-x-10 gap-y-4">
       <div className="flex items-center gap-4 min-w-0">
         <CustomerAvatar src={customer.avatar_url} name={name} />
         <div className="min-w-0">
-          <div className="font-bold text-gray-900 truncate">{name}</div>
-          <div className="text-sm text-gray-500 truncate">{customer.email}</div>
+          <div className="truncate text-base font-bold">{name}</div>
+          <div className="truncate text-sm text-sage">{customer.email}</div>
         </div>
       </div>
 
       <div className="text-sm">
-        <div className="text-gray-500 text-xs">Total Orders</div>
-        <div className="font-semibold text-gray-900">{orders.length}</div>
+        <div className="text-xs text-sage">Total Orders</div>
+        <div className="font-bold tabular-nums">{orders.length}</div>
       </div>
       <div className="text-sm">
-        <div className="text-gray-500 text-xs">Total Paid</div>
-        <div className="font-semibold text-gray-900">{formatPrice(totalPaid)}</div>
+        <div className="text-xs text-sage">Total Paid</div>
+        <div className="font-bold tabular-nums">{formatPrice(totalPaid)}</div>
       </div>
       <div className="text-sm">
-        <div className="text-gray-500 text-xs">Last Order</div>
-        <div className="font-semibold text-gray-900">
+        <div className="text-xs text-sage">Last Order</div>
+        <div className="font-bold tabular-nums">
           {lastOrder ? formatDate(lastOrder.created_at) : "-"}
         </div>
       </div>
 
       <Link
         href={clearHref}
-        className="ml-auto rounded-xl border px-4 py-2 text-sm font-semibold transition-colors hover:bg-green-50"
-        style={{ borderColor: "#1a3a2a", color: "#1a3a2a" }}
+        className="btn btn-soft md:ml-auto"
       >
         Tampilkan semua customer
       </Link>

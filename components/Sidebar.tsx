@@ -64,38 +64,37 @@ export default function Sidebar() {
     return pathname === href;
   };
 
+  // Di bawah `lg` hanya ikon yang tampil; di bawah `md` panelnya pindah ke atas.
   return (
-    <aside className="w-60 min-h-screen flex flex-col" style={{ backgroundColor: "#1a3a2a" }}>
+    <aside className="m-4 mb-0 flex shrink-0 items-center gap-2 rounded-panel bg-linear-to-b from-forest to-[#1e5232] p-2.5 shadow-float md:mb-4 md:w-19 md:flex-col md:items-stretch md:gap-8 md:py-6 lg:w-60 lg:px-4 lg:py-7">
       {/* Logo */}
-      <div className="px-6 py-6 flex items-center gap-3">
+      <div className="flex items-center gap-3 md:justify-center lg:justify-start lg:px-2">
         {/* Logo berwarna hijau, jadi diberi latar putih supaya terlihat di sidebar. */}
-        <div className="w-11 h-11 rounded-full bg-white flex items-center justify-center flex-shrink-0">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white">
           <Image src="/alibooks/icon/logo.webp" alt="" width={34} height={34} preload />
         </div>
-        <div>
-          <div className="text-white font-bold text-base leading-tight">Ali Books</div>
-          <div className="text-white/60 text-xs">Admin Panel</div>
+        <div className="max-lg:sr-only">
+          <div className="font-display text-lg leading-tight font-bold text-white">Ali Books</div>
+          <div className="text-xs text-white/70">Admin Panel</div>
         </div>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-2 flex flex-col gap-1">
+      <nav className="flex flex-1 justify-end gap-1.5 md:flex-col md:justify-start">
         {menuItems.map((item) => {
           const active = isActive(item.href);
           return (
             <Link
               key={item.href}
               href={item.href}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors"
-              style={{
-                backgroundColor: active ? "rgba(255,255,255,0.12)" : "transparent",
-                color: active ? "#4ade80" : "rgba(255,255,255,0.75)",
-              }}
+              title={item.label}
+              aria-current={active ? "page" : undefined}
+              className={`flex items-center justify-center gap-3 rounded-full p-3 text-sm font-semibold transition-colors duration-200 focus-visible:outline-white lg:justify-start lg:px-4 ${
+                active ? "bg-mint text-forest" : "text-white/75 hover:bg-white/10 hover:text-white"
+              }`}
             >
-              <span style={{ color: active ? "#4ade80" : "rgba(255,255,255,0.75)" }}>
-                {item.icon}
-              </span>
-              {item.label}
+              <span className={active ? "text-leaf" : undefined}>{item.icon}</span>
+              <span className="max-lg:sr-only">{item.label}</span>
             </Link>
           );
         })}

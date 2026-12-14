@@ -53,29 +53,29 @@ export default function DeleteCustomerButton({
         type="button"
         onClick={() => setOpen(true)}
         disabled={isPending}
-        className="text-sm font-semibold text-red-500 hover:text-red-700 disabled:opacity-50"
+        className="btn btn-sm btn-danger-ghost bg-[#fdecea]"
       >
         {isPending ? "Deleting..." : "Delete"}
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="modal-backdrop"
           onClick={close}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby={`delete-customer-title-${id}`}
-            className="w-full max-w-sm rounded-2xl bg-white p-6 text-left shadow-xl"
+            className="modal-panel max-w-sm text-left"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#fdecea]">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#dc2626"
+                stroke="#c0392b"
                 strokeWidth={2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -90,25 +90,24 @@ export default function DeleteCustomerButton({
 
             <h2
               id={`delete-customer-title-${id}`}
-              className="text-center text-lg font-bold"
-              style={{ color: "#1a3a2a" }}
+              className="card-title text-center text-xl"
             >
               Hapus Akun Customer?
             </h2>
-            <p className="mt-2 text-center text-sm text-gray-500 whitespace-normal">
-              Akun <span className="font-semibold text-gray-800">{name}</span>{" "}
+            <p className="mt-2 text-center text-sm text-sage whitespace-normal">
+              Akun <span className="font-semibold text-forest">{name}</span>{" "}
               akan dihapus permanen. Alamat, wishlist
               {orderCount > 0 ? (
                 <>
                   , dan{" "}
-                  <span className="font-semibold text-red-600">{orderCount} pesanan</span>
+                  <span className="font-semibold text-[#c0392b]">{orderCount} pesanan</span>
                 </>
               ) : null}{" "}
               milik akun ini juga ikut terhapus. Tindakan ini tidak bisa dibatalkan.
             </p>
 
             {error && (
-              <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-center text-xs text-red-600 whitespace-normal">
+              <p className="notice-error mt-4 px-3 py-2 text-center text-xs whitespace-normal">
                 Gagal menghapus akun: {error}
               </p>
             )}
@@ -118,8 +117,7 @@ export default function DeleteCustomerButton({
                 type="button"
                 onClick={close}
                 disabled={isPending}
-                className="flex-1 rounded-xl border py-2.5 text-sm font-semibold transition-colors hover:bg-green-50 disabled:opacity-50"
-                style={{ borderColor: "#1a3a2a", color: "#1a3a2a" }}
+                className="btn btn-soft flex-1"
               >
                 Batal
               </button>
@@ -127,7 +125,7 @@ export default function DeleteCustomerButton({
                 type="button"
                 onClick={handleConfirm}
                 disabled={isPending}
-                className="flex-1 rounded-xl bg-red-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+                className="btn btn-danger flex-1"
               >
                 {isPending ? "Menghapus..." : "Ya, Hapus"}
               </button>

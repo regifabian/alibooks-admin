@@ -90,11 +90,11 @@ export default function CustomerFilter({
   };
 
   return (
-    <div className="flex items-center gap-3 mb-4">
-      <span id="customer-filter-label" className="text-sm font-semibold text-gray-700">
+    <div className="mb-4 flex flex-wrap items-center gap-3">
+      <span id="customer-filter-label" className="text-sm font-semibold">
         Customer
       </span>
-      <div ref={rootRef} className="relative w-80">
+      <div ref={rootRef} className="relative w-80 max-w-full">
         <button
           ref={buttonRef}
           type="button"
@@ -102,18 +102,18 @@ export default function CustomerFilter({
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-labelledby="customer-filter-label customer-filter-value"
-          className="w-full flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700"
+          className="field flex items-center justify-between gap-3 rounded-full px-5 py-2.5"
         >
           <span id="customer-filter-value" className={`truncate ${isPending ? "opacity-50" : ""}`}>
             {selected ? selected.username || selected.email : "Semua customer"}
           </span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-400 flex-shrink-0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-sage">
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>
 
         {open && (
-          <div className="absolute left-0 top-full z-20 mt-2 w-full rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden">
+          <div className="absolute left-0 top-full z-20 mt-2 w-full overflow-hidden rounded-inner bg-surface p-2 shadow-float">
             <input
               type="text"
               autoFocus
@@ -131,14 +131,14 @@ export default function CustomerFilter({
               }}
               onKeyDown={onKeyDown}
               placeholder="Cari username atau email"
-              className="w-full border-b border-gray-200 px-4 py-2.5 text-sm text-gray-700 placeholder-gray-400 outline-none"
+              className="field px-4 py-2.5"
             />
             <ul
               ref={listRef}
               id="customer-filter-list"
               role="listbox"
               aria-labelledby="customer-filter-label"
-              className="max-h-72 overflow-y-auto py-1"
+              className="mt-2 max-h-72 overflow-y-auto"
             >
               {options.map((c, i) => {
                 const isSelected = (c?.id ?? null) === selectedId;
@@ -150,24 +150,24 @@ export default function CustomerFilter({
                     aria-selected={isSelected}
                     onClick={() => select(c)}
                     onMouseMove={() => setActiveIndex(i)}
-                    className={`flex cursor-pointer items-center justify-between gap-3 px-4 py-2 text-sm ${
-                      i === activeIndex ? "bg-green-50" : ""
+                    className={`flex cursor-pointer items-center justify-between gap-3 rounded-field px-3 py-2 text-sm ${
+                      i === activeIndex ? "bg-mint" : ""
                     }`}
                   >
                     {c ? (
                       <>
                         <span className={`min-w-0 ${c.orderCount === 0 ? "opacity-50" : ""}`}>
-                          <span className={`block truncate text-gray-900 ${isSelected ? "font-bold" : "font-medium"}`}>
+                          <span className={`block truncate ${isSelected ? "font-bold" : "font-medium"}`}>
                             {c.username || c.email}
                           </span>
-                          <span className="block truncate text-xs text-gray-500">{c.email}</span>
+                          <span className="block truncate text-xs text-sage">{c.email}</span>
                         </span>
-                        <span className="flex-shrink-0 text-xs text-gray-500">
+                        <span className="flex-shrink-0 text-xs text-sage">
                           {c.orderCount} pesanan
                         </span>
                       </>
                     ) : (
-                      <span className={`text-gray-900 ${isSelected ? "font-bold" : "font-medium"}`}>
+                      <span className={`${isSelected ? "font-bold" : "font-medium"}`}>
                         Semua customer
                       </span>
                     )}
@@ -176,7 +176,7 @@ export default function CustomerFilter({
               })}
             </ul>
             {options.length === 0 && (
-              <div className="px-4 pb-3 text-sm text-gray-500">Customer tidak ditemukan.</div>
+              <div className="px-4 pb-3 text-sm text-sage">Customer tidak ditemukan.</div>
             )}
           </div>
         )}

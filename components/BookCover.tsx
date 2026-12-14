@@ -17,7 +17,7 @@ export default function BookCover({
 
   if (!imageSrc || failedSrc === imageSrc) {
     return (
-      <div className="w-full h-full bg-[#1a3a2a] flex items-center justify-center text-white text-xs font-bold p-1 text-center">
+      <div className="w-full h-full bg-brand flex items-center justify-center text-white text-xs font-bold p-1 text-center">
         {alt ? alt.slice(0, 2).toUpperCase() : "BK"}
       </div>
     );

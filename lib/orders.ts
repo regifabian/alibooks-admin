@@ -48,11 +48,20 @@ export const statusLabel: Record<OrderStatus, string> = {
 };
 
 export const statusStyle: Record<OrderStatus, string> = {
-  pending_payment: "bg-blue-100 text-blue-700",
-  completed: "bg-green-100 text-green-700",
-  processing: "bg-yellow-100 text-yellow-700",
-  cancelled: "bg-red-100 text-red-500",
-  expired: "bg-gray-200 text-gray-600",
+  pending_payment: "bg-[#e0ebfb] text-[#1f4b8f]",
+  processing: "bg-[#fcefcf] text-[#7a5200]",
+  completed: "bg-[#d9f0e0] text-[#1c5c36]",
+  cancelled: "bg-[#fbe1de] text-[#97291f]",
+  expired: "bg-[#e6eae7] text-[#4c5a52]",
+};
+
+/** Warna pekat per status untuk grafik, senada dengan `statusStyle`. */
+export const statusColor: Record<OrderStatus, string> = {
+  pending_payment: "#3b82f6",
+  processing: "#e5a31a",
+  completed: "#4fb37a",
+  cancelled: "#b8322a",
+  expired: "#8e9c94",
 };
 
 /** Pesanan yang sudah dibayar. Hanya ini yang dihitung sebagai pendapatan. */

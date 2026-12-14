@@ -4,11 +4,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import CompleteOrderButton from "@/components/CompleteOrderButton";
 import CustomerFilter from "@/components/CustomerFilter";
 import CustomerSummary from "@/components/CustomerSummary";
+import PageHeader from "@/components/PageHeader";
+import RefundBadge from "@/components/RefundBadge";
 import RefundNotice from "@/components/RefundNotice";
+import StatusBadge from "@/components/StatusBadge";
 import type { CustomerOption } from "@/lib/customers";
 import {
   ORDER_STATUSES,
-  REFUND_LABEL,
   formatDate,
   formatPrice,
   isOrderStatus,
@@ -17,7 +19,6 @@ import {
   ordersHref,
   paymentTypeLabel,
   statusLabel,
-  statusStyle,
   type OrderRow,
   type OrderStatus,
 } from "@/lib/orders";
@@ -30,6 +31,25 @@ type OrdersSearchParams = Promise<{
 /** Nilai pertama kalau parameter yang sama ditulis lebih dari sekali di URL. */
 function firstParam(value: string | string[] | undefined) {
   return ((Array.isArray(value) ? value[0] : value) ?? "").trim();
+}
+
+// Di bawah 84rem (1344px) kolom tidak muat sebaris, jadi tiap pesanan menjadi
+// card dengan label di atas setiap nilainya.
+const ROW_GRID = "min-[84rem]:grid min-[84rem]:items-center min-[84rem]:gap-x-3";
+const COLUMNS =
+  "min-[84rem]:grid-cols-[1.35fr_1fr_.6fr_.95fr_1.35fr_.95fr_1.3fr_9.5rem]";
+// Tanpa kolom Customer
+const COLUMNS_SINGLE_CUSTOMER =
+  "min-[84rem]:grid-cols-[1.35fr_.6fr_.95fr_1.35fr_.95fr_1.3fr_9.5rem]";
+
+/** Satu nilai di baris pesanan. Labelnya hanya terlihat saat tampil sebagai card. */
+function Cell({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <div className="mb-0.5 text-xs text-sage min-[84rem]:sr-only">{label}</div>
+      {children}
+    </div>
+  );
 }
 
 async function OrdersList({ searchParams }: { searchParams: OrdersSearchParams }) {
@@ -95,13 +115,13 @@ async function OrdersList({ searchParams }: { searchParams: OrdersSearchParams }
       />
 
       {customersResult.error ? (
-        <p className="mb-4 text-sm text-red-600">
+        <p className="mb-4 text-sm text-[#97291f]">
           Gagal memuat daftar customer: {customersResult.error.message}. Menampilkan semua pesanan.
         </p>
       ) : (
         rawCustomer &&
         !customer && (
-          <p className="mb-4 text-sm text-yellow-700">
+          <p className="mb-4 text-sm text-[#7a5200]">
             Customer tidak ditemukan. Menampilkan semua pesanan.
           </p>
         )
@@ -116,22 +136,22 @@ async function OrdersList({ searchParams }: { searchParams: OrdersSearchParams }
       )}
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2 mb-5">
+      <div className="mb-6 flex flex-wrap gap-2.5">
         {filters.map((f) => {
           const active = f.key === activeStatus;
           return (
             <Link
               key={f.label}
               href={ordersHref({ customer: customer?.id, status: f.key })}
-              className="px-5 py-2 rounded-xl text-sm font-semibold transition-colors"
-              style={
-                active
-                  ? { backgroundColor: "#1a3a2a", color: "white" }
-                  : { backgroundColor: "white", color: "#374151", border: "1px solid #e5e7eb" }
-              }
+              aria-current={active ? "true" : undefined}
+              className="filter-pill px-5 py-2.5 text-sm"
             >
               {f.label}
-              <span className={active ? "ml-1.5 text-white/70" : "ml-1.5 text-gray-400"}>
+              <span
+                className={`min-w-6 rounded-full px-1.5 py-0.5 text-center text-xs tabular-nums ${
+                  active ? "bg-white/20" : "bg-page text-sage"
+                }`}
+              >
                 {counts[f.key ?? "all"]}
               </span>
             </Link>
@@ -140,18 +160,18 @@ async function OrdersList({ searchParams }: { searchParams: OrdersSearchParams }
       </div>
 
       {error ? (
-        <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-sm">
+        <div className="notice-error">
           Gagal memuat data pesanan: {error.message}
-          <div className="mt-2 text-gray-600 text-xs">
+          <div className="mt-2 text-xs">
             Pastikan skema SQL di{" "}
-            <code className="bg-gray-100 px-1 py-0.5 rounded">supabase/migrations/0005_orders.sql</code>{" "}
+            <code className="rounded bg-white/70 px-1 py-0.5">supabase/migrations/0005_orders.sql</code>{" "}
             dan{" "}
-            <code className="bg-gray-100 px-1 py-0.5 rounded">0007_midtrans_payment.sql</code>{" "}
+            <code className="rounded bg-white/70 px-1 py-0.5">0007_midtrans_payment.sql</code>{" "}
             sudah dijalankan di dashboard Supabase.
           </div>
         </div>
       ) : orders.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-sm p-10 text-center text-gray-500 text-sm">
+        <div className="card card-message">
           {activeStatus
             ? `Tidak ada pesanan berstatus ${statusLabel[activeStatus]}${customer ? " dari customer ini" : ""}.`
             : customer
@@ -159,74 +179,73 @@ async function OrdersList({ searchParams }: { searchParams: OrdersSearchParams }
               : "Belum ada pesanan dari app."}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b text-sm text-gray-500">
-                <th className="px-6 py-4 text-left font-medium">Order</th>
-                {/* Saat difilter per customer, isi kolom ini sama semua dan sudah ada di ringkasan. */}
-                {!customer && <th className="px-6 py-4 text-left font-medium">Customer</th>}
-                <th className="px-6 py-4 text-left font-medium">Items</th>
-                <th className="px-6 py-4 text-left font-medium">Total</th>
-                <th className="px-6 py-4 text-left font-medium">Payment</th>
-                <th className="px-6 py-4 text-left font-medium">Date</th>
-                <th className="px-6 py-4 text-left font-medium">Status</th>
-                <th className="px-6 py-4 text-left font-medium">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order.id} className="border-b last:border-0 hover:bg-gray-50">
-                  <td className="px-6 py-5 text-sm">
-                    <Link href={`/orders/${order.id}`} className="font-bold text-gray-900 hover:underline">
-                      #{order.order_code}
+        <>
+          <div
+            aria-hidden="true"
+            className={`hidden px-5 pb-2 text-xs font-semibold text-sage ${ROW_GRID} ${customer ? COLUMNS_SINGLE_CUSTOMER : COLUMNS}`}
+          >
+            <span>Order</span>
+            {/* Saat difilter per customer, isi kolom ini sama semua dan sudah ada di ringkasan. */}
+            {!customer && <span>Customer</span>}
+            <span>Items</span>
+            <span>Total</span>
+            <span>Payment</span>
+            <span>Date</span>
+            <span>Status</span>
+            <span className="text-right">Action</span>
+          </div>
+          <ul className="flex flex-col gap-3">
+            {orders.map((order) => (
+              <li
+                key={order.id}
+                className={`card grid grid-cols-2 gap-4 px-5 py-4 text-sm tabular-nums transition-shadow duration-200 hover:shadow-float sm:grid-cols-4 ${ROW_GRID} ${customer ? COLUMNS_SINGLE_CUSTOMER : COLUMNS}`}
+              >
+                <Cell label="Order">
+                  <Link href={`/orders/${order.id}`} className="font-bold whitespace-nowrap hover:underline">
+                    #{order.order_code}
+                  </Link>
+                </Cell>
+                {!customer && (
+                  <Cell label="Customer">
+                    <Link
+                      href={ordersHref({ customer: order.user_id, status: activeStatus })}
+                      className="block truncate hover:underline"
+                    >
+                      {order.customer_username || order.customer_email}
                     </Link>
-                  </td>
-                  {!customer && (
-                    <td className="px-6 py-5 text-gray-700 text-sm">
-                      <Link
-                        href={ordersHref({ customer: order.user_id, status: activeStatus })}
-                        className="hover:underline"
-                      >
-                        {order.customer_username || order.customer_email}
-                      </Link>
-                    </td>
+                  </Cell>
+                )}
+                <Cell label="Items">{itemCount(order.items)}</Cell>
+                <Cell label="Total">
+                  <span className="font-semibold">{formatPrice(order.total)}</span>
+                </Cell>
+                <Cell label="Payment">
+                  {paymentTypeLabel(order.payment_type)}
+                  {order.paid_at && (
+                    <div className="text-xs text-sage">Paid {formatDate(order.paid_at, true)}</div>
                   )}
-                  <td className="px-6 py-5 text-gray-700 text-sm">{itemCount(order.items)}</td>
-                  <td className="px-6 py-5 text-gray-700 text-sm">{formatPrice(order.total)}</td>
-                  <td className="px-6 py-5 text-gray-700 text-sm">
-                    {paymentTypeLabel(order.payment_type)}
-                    {order.paid_at && (
-                      <div className="text-xs text-gray-400">Paid {formatDate(order.paid_at, true)}</div>
-                    )}
-                  </td>
-                  <td className="px-6 py-5 text-gray-700 text-sm">{formatDate(order.created_at)}</td>
-                  <td className="px-6 py-5">
-                    <span className={`px-4 py-1.5 rounded-full whitespace-nowrap text-xs font-semibold ${statusStyle[order.status]}`}>
-                      {statusLabel[order.status]}
-                    </span>
-                    {needsRefund(order) && (
-                      <div className="mt-2 text-xs font-semibold text-red-600">{REFUND_LABEL}</div>
-                    )}
-                  </td>
-                  <td className="px-6 py-5">
-                    <div className="flex items-center gap-3">
-                      {order.status === "processing" && (
-                        <CompleteOrderButton id={order.id} code={order.order_code} />
-                      )}
-                      <Link
-                        href={`/orders/${order.id}`}
-                        className="text-sm font-semibold text-gray-500 hover:text-gray-800"
-                      >
-                        Detail
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                </Cell>
+                <Cell label="Date">{formatDate(order.created_at)}</Cell>
+                <Cell label="Status">
+                  <StatusBadge status={order.status} />
+                </Cell>
+                <div className="flex items-end justify-end gap-2 max-sm:col-span-full min-[84rem]:items-center">
+                  {order.status === "processing" && (
+                    <CompleteOrderButton id={order.id} code={order.order_code} />
+                  )}
+                  <Link href={`/orders/${order.id}`} className="btn btn-sm btn-soft">
+                    Detail
+                  </Link>
+                </div>
+                {needsRefund(order) && (
+                  <div className="col-span-full">
+                    <RefundBadge />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );
@@ -235,15 +254,14 @@ async function OrdersList({ searchParams }: { searchParams: OrdersSearchParams }
 export default function OrdersPage({ searchParams }: { searchParams: OrdersSearchParams }) {
   return (
     <div>
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold" style={{ color: "#1a3a2a" }}>Orders</h1>
-        <p className="text-gray-500 mt-1">Payments are confirmed by Midtrans. Mark an order as completed once it is done</p>
-      </div>
+      <PageHeader
+        title="Orders"
+        subtitle="Payments are confirmed by Midtrans. Mark an order as completed once it is done"
+      />
 
       <Suspense
         fallback={
-          <div className="bg-white rounded-2xl shadow-sm p-10 text-center text-gray-400 text-sm">
+          <div className="card card-message">
             Memuat data pesanan...
           </div>
         }

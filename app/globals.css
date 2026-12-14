@@ -1,19 +1,223 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design token panel admin. `brand` sama dengan warna utama app Flutter. */
+@theme {
+  --color-forest: #14341f;
+  --color-brand: #183c25;
+  --color-leaf: #2f7a4b;
+  --color-moss: #7db88a;
+  --color-mint: #ddefe2;
+  --color-page: #eef4ef;
+  --color-surface: #ffffff;
+  /* Teks sekunder */
+  --color-sage: #5f7266;
+  /* Garis super halus */
+  --color-line: rgb(47 122 75 / 0.16);
+
+  --radius-panel: 28px;
+  --radius-card: 24px;
+  --radius-inner: 16px;
+  --radius-field: 14px;
+
+  --shadow-card: 0 8px 24px -12px rgb(20 52 31 / 0.18);
+  --shadow-float: 0 20px 44px -16px rgb(20 52 31 / 0.34);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-bricolage);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  /* Bawaan Tailwind 4 adalah currentColor (hitam), sumber garis keras di desain lama. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-forest);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-leaf);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+    color: var(--color-forest);
+  }
+
+  /* Pesan memuat data / data kosong */
+  .card-message {
+    padding: 2.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--color-sage);
+  }
+
+  .notice-error {
+    border-radius: var(--radius-inner);
+    background: #fdecea;
+    color: #9b2c22;
+    padding: 1rem 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      filter 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+  }
+  .btn-sm {
+    padding: 0.375rem 0.875rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--color-brand), #265c3a);
+    color: white;
+    box-shadow: var(--shadow-card);
+  }
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.15);
+  }
+  .btn-soft {
+    background: var(--color-mint);
+    color: var(--color-forest);
+  }
+  .btn-soft:hover:not(:disabled) {
+    background: #cbe5d2;
+  }
+  .btn-ghost {
+    color: var(--color-forest);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-mint);
+  }
+  .btn-danger-ghost {
+    color: #b93a2e;
+  }
+  .btn-danger-ghost:hover:not(:disabled) {
+    background: #fdecea;
+  }
+  .btn-danger {
+    background: #c0392b;
+    color: white;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: #a52f23;
+  }
+
+  /* Pill filter (kategori buku, status pesanan) */
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: var(--color-surface);
+    color: var(--color-forest);
+    font-weight: 600;
+    box-shadow: var(--shadow-card);
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+  .filter-pill:hover {
+    background: var(--color-mint);
+  }
+  .filter-pill[aria-current] {
+    background: var(--color-brand);
+    color: white;
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid rgb(47 122 75 / 0.22);
+    border-radius: var(--radius-field);
+    background: var(--color-surface);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: var(--color-forest);
+    transition:
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .field::placeholder {
+    color: #73857a;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-leaf);
+    box-shadow: 0 0 0 2px var(--color-leaf);
+  }
+  .field-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-forest);
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgb(20 52 31 / 0.45);
+  }
+  .modal-panel {
+    width: 100%;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    padding: 1.75rem;
+    box-shadow: var(--shadow-float);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
 }

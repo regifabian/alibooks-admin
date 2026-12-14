@@ -11,9 +11,6 @@ type Props = {
   bookId?: string;
 };
 
-const inputClass =
-  "w-full bg-gray-100 rounded-xl px-4 py-3 text-sm text-gray-700 placeholder-gray-400 outline-none border border-transparent focus:border-gray-300";
-
 export default function BookForm({ bookId }: Props) {
   const router = useRouter();
   const [supabase] = useState(() => createClient());
@@ -151,7 +148,7 @@ export default function BookForm({ bookId }: Props) {
 
   if (isFetching) {
     return (
-      <div className="bg-white rounded-2xl shadow-sm p-12 text-center text-gray-500 text-sm">
+      <div className="card card-message">
         Memuat form...
       </div>
     );
@@ -160,36 +157,35 @@ export default function BookForm({ bookId }: Props) {
   return (
     <>
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-5 text-sm">
+        <div className="notice-error mb-5">
           {errorMsg}
         </div>
       )}
 
       <form onSubmit={handleSubmit} noValidate>
-        <div className="bg-white rounded-2xl shadow-sm p-8">
-          <div className="flex flex-col md:flex-row gap-10">
+        <div className="card p-6 md:p-8">
+          <div className="flex flex-col gap-10 lg:flex-row">
             {/* Cover Image: upload + preview */}
             <div className="flex-shrink-0 flex flex-col items-center">
-              <label className="block text-sm font-semibold text-gray-800 mb-2 self-start">
+              <label className="field-label self-start">
                 Cover Image *
               </label>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-56 h-72 rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-3 bg-gray-50 overflow-hidden relative hover:border-gray-400 transition-colors"
-                style={shownImage && !previewFailed ? { backgroundColor: "#1a3a2a" } : undefined}
+                className="relative flex h-84 w-60 flex-col items-center justify-center gap-3 overflow-hidden rounded-card border-2 border-dashed border-moss bg-page/60 p-2.5 transition-colors duration-200 hover:border-leaf hover:bg-mint/60"
               >
                 {shownImage && !previewFailed ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={shownImage}
                     alt="Preview cover"
-                    className="w-full h-full object-contain"
+                    className="h-full w-full rounded-inner object-contain"
                     onError={() => setPreviewFailed(true)}
                   />
                 ) : (
                   <>
-                    <div className="text-gray-400">
+                    <div className="text-leaf">
                       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                         <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                         <circle cx="8.5" cy="8.5" r="1.5" />
@@ -197,10 +193,10 @@ export default function BookForm({ bookId }: Props) {
                       </svg>
                     </div>
                     <div className="text-center px-4">
-                      <div className="font-semibold text-gray-700 text-sm">
+                      <div className="text-sm font-semibold">
                         {previewFailed ? "Gambar tidak bisa dimuat" : "Upload Cover"}
                       </div>
-                      <div className="text-gray-400 text-xs mt-0.5">Klik untuk memilih gambar</div>
+                      <div className="mt-0.5 text-xs text-sage">Klik untuk memilih gambar</div>
                     </div>
                   </>
                 )}
@@ -212,42 +208,42 @@ export default function BookForm({ bookId }: Props) {
                 className="hidden"
                 onChange={handlePickFile}
               />
-              <div className="mt-3 w-56 flex flex-col gap-1 text-center">
+              <div className="mt-4 flex w-60 flex-col items-center gap-2 text-center">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg px-3 py-2"
+                  className="btn btn-sm btn-soft"
                 >
                   {shownImage ? "Ganti Gambar" : "Pilih Gambar"}
                 </button>
-                <span className="text-[11px] text-gray-400 truncate">
+                <span className="max-w-full truncate text-xs text-sage">
                   {imageFile ? imageFile.name : "PNG / JPG / WEBP, maks 5 MB"}
                 </span>
               </div>
             </div>
 
             {/* Form Fields */}
-            <div className="flex-1 flex flex-col gap-5">
+            <div className="flex flex-1 flex-col gap-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-800 mb-2">Title *</label>
-                <input type="text" placeholder="Book title" value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} />
+                <label className="field-label">Title *</label>
+                <input type="text" placeholder="Book title" value={title} onChange={(e) => setTitle(e.target.value)} className="field" />
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-800 mb-2">Author *</label>
-                <input type="text" placeholder="Author name" value={author} onChange={(e) => setAuthor(e.target.value)} className={inputClass} />
+                <label className="field-label">Author *</label>
+                <input type="text" placeholder="Author name" value={author} onChange={(e) => setAuthor(e.target.value)} className="field" />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-6 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-800 mb-2">Category *</label>
+                  <label className="field-label">Category *</label>
                   {categories.length === 0 ? (
-                    <div className="text-xs text-red-600 bg-red-50 rounded-xl px-4 py-3">
+                    <div className="notice-error text-xs">
                       Belum ada kategori. Tambahkan dulu di halaman{" "}
                       <Link href="/books" className="underline font-semibold">Books → Categories</Link>.
                     </div>
                   ) : (
-                    <select value={category} onChange={(e) => setCategory(e.target.value)} className={`${inputClass} cursor-pointer`}>
+                    <select value={category} onChange={(e) => setCategory(e.target.value)} className="field cursor-pointer">
                       {categories.map((c) => (
                         <option key={c} value={c}>{c}</option>
                       ))}
@@ -255,34 +251,33 @@ export default function BookForm({ bookId }: Props) {
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-800 mb-2">Price (Rp) *</label>
-                  <input type="number" min={1} placeholder="0" value={price} onChange={(e) => setPrice(e.target.value)} className={inputClass} />
+                  <label className="field-label">Price (Rp) *</label>
+                  <input type="number" min={1} placeholder="0" value={price} onChange={(e) => setPrice(e.target.value)} className="field" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-800 mb-2">Synopsis *</label>
+                <label className="field-label">Synopsis *</label>
                 <textarea
                   placeholder="Sinopsis / deskripsi lengkap buku"
                   rows={6}
                   value={synopsis}
                   onChange={(e) => setSynopsis(e.target.value)}
-                  className={`${inputClass} resize-none`}
+                  className="field resize-none"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 mt-5">
-          <Link href="/books" className="px-6 py-3 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
+        <div className="mt-6 flex justify-end gap-3">
+          <Link href="/books" className="btn btn-ghost px-6 py-3">
             Cancel
           </Link>
           <button
             type="submit"
             disabled={isSaving}
-            className="px-6 py-3 rounded-xl text-sm font-semibold text-white transition-opacity disabled:opacity-50"
-            style={{ backgroundColor: "#1a3a2a" }}
+            className="btn btn-primary px-6 py-3"
           >
             {isSaving ? "Saving..." : isEdit ? "Update Book" : "Save Book"}
           </button>

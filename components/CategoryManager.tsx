@@ -163,13 +163,13 @@ export default function CategoryManager({ categories, bookCounts }: Props) {
   const homeCount = categories.filter((c) => c.show_on_home).length;
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-6 mb-6">
-      <div className="flex items-start justify-between mb-4 gap-4">
+    <div className="card mb-8 p-6">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold" style={{ color: "#1a3a2a" }}>
+          <h2 className="card-title">
             Categories
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="mt-1 text-xs text-sage">
             {categories.length} kategori · {homeCount} tampil di beranda app. Kategori tanpa foto
             memakai gambar default sesuai huruf awal.
           </p>
@@ -177,8 +177,7 @@ export default function CategoryManager({ categories, bookCounts }: Props) {
         <button
           type="button"
           onClick={openAdd}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs font-semibold shadow-sm hover:opacity-95 flex-shrink-0"
-          style={{ backgroundColor: "#1a3a2a" }}
+          className="btn btn-primary"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <line x1="12" y1="5" x2="12" y2="19" />
@@ -189,30 +188,30 @@ export default function CategoryManager({ categories, bookCounts }: Props) {
       </div>
 
       {errorMsg && !form && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-4 text-sm">
+        <div className="notice-error mb-4">
           {errorMsg}
         </div>
       )}
 
       {categories.length === 0 ? (
-        <div className="text-sm text-gray-500 py-6 text-center">
-          Belum ada kategori. Pastikan SQL <code className="bg-gray-100 px-1 rounded">0004_categories_addresses_storage.sql</code> sudah dijalankan.
+        <div className="card-message">
+          Belum ada kategori. Pastikan SQL <code className="rounded bg-page px-1">0004_categories_addresses_storage.sql</code> sudah dijalankan.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {categories.map((cat) => {
             const count = bookCounts[cat.name] ?? 0;
             const busy = busyId === cat.id;
             return (
-              <div key={cat.id} className={`border border-gray-200 rounded-xl p-3 flex flex-col gap-3 ${busy ? "opacity-60" : ""}`}>
+              <div key={cat.id} className={`flex flex-col gap-4 rounded-card bg-page/70 p-4 transition-opacity ${busy ? "opacity-60" : ""}`}>
                 <div className="flex items-center gap-3">
                   <CategoryImage src={cat.image_url} name={cat.name} size={44} />
                   <div className="min-w-0">
-                    <div className="font-semibold text-sm text-gray-900 truncate">{cat.name}</div>
-                    <div className="text-xs text-gray-500">{count} buku</div>
+                    <div className="truncate text-sm font-bold">{cat.name}</div>
+                    <div className="text-xs text-sage">{count} buku</div>
                   </div>
                 </div>
-                <label className="flex items-center justify-between text-xs text-gray-600 cursor-pointer select-none">
+                <label className="flex items-center justify-between cursor-pointer text-xs text-sage select-none">
                   Tampil di beranda
                   <button
                     type="button"
@@ -220,20 +219,21 @@ export default function CategoryManager({ categories, bookCounts }: Props) {
                     aria-checked={cat.show_on_home}
                     disabled={busy}
                     onClick={() => toggleHome(cat)}
-                    className="relative w-9 h-5 rounded-full transition-colors"
-                    style={{ backgroundColor: cat.show_on_home ? "#1a3a2a" : "#d1d5db" }}
+                    className={`relative h-6 w-11 rounded-full transition-colors duration-200 ${
+                      cat.show_on_home ? "bg-brand" : "bg-[#b9c7be]"
+                    }`}
                   >
                     <span
-                      className="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all"
-                      style={{ left: cat.show_on_home ? 18 : 2 }}
+                      className="absolute top-1 h-4 w-4 rounded-full bg-white transition-all duration-200"
+                      style={{ left: cat.show_on_home ? 24 : 4 }}
                     />
                   </button>
                 </label>
-                <div className="flex items-center gap-4 border-t border-gray-100 pt-2">
-                  <button type="button" onClick={() => openEdit(cat)} className="text-xs font-semibold text-gray-700 hover:text-gray-900">
+                <div className="-mx-2 -mb-1 flex items-center gap-1">
+                  <button type="button" onClick={() => openEdit(cat)} className="btn btn-sm btn-ghost">
                     Edit
                   </button>
-                  <button type="button" disabled={busy} onClick={() => handleDelete(cat)} className="text-xs font-semibold text-red-500 hover:text-red-700">
+                  <button type="button" disabled={busy} onClick={() => handleDelete(cat)} className="btn btn-sm btn-danger-ghost">
                     Delete
                   </button>
                 </div>
@@ -245,43 +245,43 @@ export default function CategoryManager({ categories, bookCounts }: Props) {
 
       {/* Modal form tambah / edit kategori */}
       {form && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={() => !isSaving && setForm(null)}>
+        <div className="modal-backdrop" onClick={() => !isSaving && setForm(null)}>
           <form
             onSubmit={handleSave}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6"
+            className="modal-panel max-w-md"
           >
-            <h3 className="text-lg font-bold mb-4" style={{ color: "#1a3a2a" }}>
+            <h3 className="card-title mb-5 text-xl">
               {form.id == null ? "Add Category" : "Edit Category"}
             </h3>
 
             {errorMsg && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg mb-4 text-xs">
+              <div className="notice-error mb-4 px-4 py-3 text-xs">
                 {errorMsg}
               </div>
             )}
 
-            <label className="block text-sm font-semibold text-gray-800 mb-2">Nama Kategori *</label>
+            <label className="field-label">Nama Kategori *</label>
             <input
               type="text"
               autoFocus
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="mis. Mindset"
-              className="w-full bg-gray-100 rounded-xl px-4 py-3 text-sm text-gray-700 placeholder-gray-400 outline-none border border-transparent focus:border-gray-300 mb-4"
+              className="field mb-5"
             />
 
-            <label className="block text-sm font-semibold text-gray-800 mb-2">
-              Foto Kategori <span className="font-normal text-gray-400">(opsional)</span>
+            <label className="field-label">
+              Foto Kategori <span className="font-normal text-sage">(opsional)</span>
             </label>
-            <div className="flex items-center gap-4 mb-4">
+            <div className="mb-5 flex items-center gap-4 rounded-inner border-2 border-dashed border-moss/60 bg-page/60 p-4">
               <CategoryImage src={formImage} name={form.name || "?"} size={64} />
               <div className="flex flex-col gap-1.5">
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg px-3 py-2"
+                    className="btn btn-sm btn-soft"
                   >
                     {formImage ? "Ganti Foto" : "Upload Foto"}
                   </button>
@@ -289,25 +289,25 @@ export default function CategoryManager({ categories, bookCounts }: Props) {
                     <button
                       type="button"
                       onClick={() => setForm({ ...form, file: null, previewUrl: "", imageUrl: "" })}
-                      className="text-xs font-semibold text-red-500 hover:bg-red-50 rounded-lg px-3 py-2"
+                      className="btn btn-sm btn-danger-ghost"
                     >
                       Hapus Foto
                     </button>
                   )}
                 </div>
-                <span className="text-[11px] text-gray-400">
+                <span className="text-xs text-sage">
                   Tanpa foto → pakai gambar default (huruf awal kategori).
                 </span>
               </div>
               <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handlePickFile} />
             </div>
 
-            <label className="flex items-center gap-2 text-sm text-gray-700 mb-6 cursor-pointer select-none">
+            <label className="flex items-center gap-2 mb-6 cursor-pointer text-sm select-none">
               <input
                 type="checkbox"
                 checked={form.showOnHome}
                 onChange={(e) => setForm({ ...form, showOnHome: e.target.checked })}
-                className="w-4 h-4 accent-[#1a3a2a]"
+                className="w-4 h-4 accent-brand"
               />
               Tampilkan di beranda app
             </label>
@@ -317,15 +317,14 @@ export default function CategoryManager({ categories, bookCounts }: Props) {
                 type="button"
                 disabled={isSaving}
                 onClick={() => setForm(null)}
-                className="px-5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                className="btn btn-ghost"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50"
-                style={{ backgroundColor: "#1a3a2a" }}
+                className="btn btn-primary"
               >
                 {isSaving ? "Saving..." : "Save"}
               </button>

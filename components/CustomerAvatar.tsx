@@ -9,8 +9,7 @@ export default function CustomerAvatar({ src, name }: { src: string | null; name
 
   return (
     <div
-      className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center text-white text-base font-bold flex-shrink-0"
-      style={{ backgroundColor: "#1a3a2a" }}
+      className="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center shrink-0 bg-mint font-display text-lg font-bold text-leaf"
     >
       {src && failedSrc !== src ? (
         // eslint-disable-next-line @next/next/no-img-element
