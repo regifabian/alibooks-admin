@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -11,7 +11,18 @@ type Props = {
   bookId?: string;
 };
 
+/**
+ * Next.js menyimpan isi halaman yang ditinggalkan. Form dibuat ulang setiap kali
+ * user meninggalkannya, supaya isian lama tidak muncul saat dibuka lagi.
+ */
 export default function BookForm({ bookId }: Props) {
+  const [formKey, setFormKey] = useState(0);
+  useLayoutEffect(() => () => setFormKey((key) => key + 1), []);
+
+  return <BookFormFields key={formKey} bookId={bookId} />;
+}
+
+function BookFormFields({ bookId }: Props) {
   const router = useRouter();
   const [supabase] = useState(() => createClient());
   const isEdit = Boolean(bookId);
